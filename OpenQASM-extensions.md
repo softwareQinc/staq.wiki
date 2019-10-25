@@ -1,0 +1,1 @@
+SynthewareQ supports a number of extensions to the basic openQASM syntax. This page documents those extensions and  provides examples of their usage.
