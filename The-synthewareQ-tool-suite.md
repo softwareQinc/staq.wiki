@@ -67,7 +67,7 @@ Options:
 | --- | --- |
 | `--keep-decls` | Setting this flag will cause the inliner to keep the (inlined) gate declarations in the source |
 | `--inline-stdlib` | Setting this flag will inline *all* gate declarations, including those in qelib1.inc |
-| `--ancilla-name STRING` | This option sets the name of the ancilla register to hold all [local ancillas](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#local-ancillas) |
+| `--ancilla-name STR` | This option sets the name of the ancilla register to hold all [local ancillas](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#local-ancillas) |
 
 ***
 
