@@ -3,3 +3,4 @@ Welcome to the synthewareQ wiki! This wiki contains more detailed information on
 ### Usage & included tools
 
 ### Library overview
+* [OpenQASM extensions](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions)
