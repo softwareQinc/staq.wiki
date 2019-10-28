@@ -1,6 +1,6 @@
 Along with a monolithic command line tool for performing passes on QASM code, the build targets of synthewareQ also includes a suite of individual, light-weight command line tools which can be chained together using unix-style _piping_ to perform a range of compilation tasks. This page details the included tools and their usage.
 
-## Overview
+# Overview
 The basic workflow with the synthewareQ tool suite is via I/O redirection:
 ```
 cat circuit.qasm | tool1 | tool2 > circuit_out.qasm
@@ -9,22 +9,22 @@ Each tool accepts openQASM (with [extensions](https://github.com/meamy/synthewar
 
 The tool suite is most useful for composing synthewareQ circuit transformations with external openQASM-based tools in simple shell scripts. Using the tool suite also allows developers to pick-and-choose the particular transformations needed, and by extension the parts of the library to be compiled.
 
-## Shortlist of tools
-* desugarer
-* inliner
-* oracle_synthesizer
-* rotation_optimizer
-* simplifier
-* resource_estimator
-* mapper
-* quil_compiler
-* projectq_compiler
-* qsharp_compiler
-* cirq_compiler
+# List of tools
+* [Desugarer](#desugaring)
+* [Inliner](#inlining)
+* [Oracle synthesizer](#oracle-synthesis)
+* [Simplifier](#circuit-simplification)
+* [Rotation optimizer](#rotation-optimization)
+* [Mapper](#physical-device-mapping)
+* [Resource estimator](#resource-estimation)
+* [Quil compiler](#quil)
+* [ProjectQ compiler](#projectq)
+* [Q# compiler](#q#)
+* [Cirq compiler](#cirq)
 
-## Tool descriptions & usage
+# Tool descriptions & usage
 
-### Desugaring
+## Desugaring
 [Desugars](https://en.wikipedia.org/wiki/Syntactic_sugar) the openQASM source. Typically this means expanding out gates applied to registers.
 
 ***
@@ -53,7 +53,7 @@ CX a[0],b[0];
 CX a[1],b[1];
 ```
 
-### Inlining
+## Inlining
 Inlines the openQASM source code. By default only non-standard gate declarations are inlined -- that is, declarations from qelib1.inc, including standard Pauli, Clifford, and single qubit gates, are not inlined.
 
 ***
@@ -102,7 +102,7 @@ cx q[1],q[0];
 cx q[0],q[1];
 ```
 
-### Oracle synthesis
+## Oracle synthesis
 Synthesizes [oracles](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#oracle-declarations) declared by verilog files. If successful, all oracle declarations in the input file are replaced with regular gate declarations.
 
 ***
@@ -153,7 +153,7 @@ gate OR x,y,z {
 }
 ```
 
-### Circuit simplification
+## Circuit simplification
 
 Applies basic circuit simplifications. In particular, the simplifier cancels adjacent inverse gates.
 
@@ -195,7 +195,7 @@ barrier q[1];
 cx q[0],q[1];
 ```
 
-### Rotation optimization
+## Rotation optimization
 Applies an optimization to reduce the number of small-angle rotation gates in all Pauli bases. The optimization in based on _Zhang, F. and Chen, J. [Optimizing T gates in Clifford+T circuit as π/4 rotations around Paulis](https://arxiv.org/abs/1903.12456)_, with extensions to allow arbitrary gates as well as to optimize rotation gates of arbitrary angles.
 > Note: the rotation optimizer currently replaces symbolic angle expressions with floating point numbers in merged gates.
 
@@ -254,7 +254,7 @@ s q[2];
 x q[2];
 ```
 
-### Physical hardware mapping
+## Physical device mapping
 The mapper 
 > Note: example devices are defined in the synthewareQ library. New devices can be added by creating `mapping::device` objects.
 
@@ -269,7 +269,7 @@ Usage:
 
 Example:
 
-### Resource estimation
+## Resource estimation
 
 ***
 
@@ -282,12 +282,12 @@ Usage:
 
 Example:
 
-### Compilation
+## Compilation
 
-**Quil**
+### Quil
 
-**ProjectQ**
+### ProjectQ
 
-**Q#**
+### Q#
 
-**Cirq**
+### Cirq
