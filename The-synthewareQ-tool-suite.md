@@ -5,7 +5,7 @@ The basic workflow with the synthewareQ tool suite is via I/O redirection:
 ```
 cat circuit.qasm | tool1 | tool2 > circuit_out.qasm
 ```
-Each tool accepts openQASM (with [extensions](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions)) source code via standard input and outputs openQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output.
+Each tool accepts openQASM (with [extensions](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions)) source code via standard input and outputs openQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output, as well as the resource estimator.
 
 The tool suite is most useful for composing synthewareQ circuit transformations with external openQASM-based tools in simple shell scripts. Using the tool suite also allows developers to pick-and-choose the particular transformations needed, and by extension the parts of the library to be compiled.
 
@@ -165,7 +165,7 @@ Usage:
 ```
 | Option | Description |
 | --- | --- |
-| --no-fixpoint | Prevents the simplifier from iterating until changes are no longer made |
+| `--no-fixpoint` | Prevents the simplifier from iterating until changes are no longer made |
 
 ***
 
@@ -207,7 +207,7 @@ Usage:
 ```
 | Option | Description |
 | --- | --- |
-| --no-phase-correction | Disables the phase correction for the global phase added in some cases by the algorithm |
+| `--no-phase-correction` | Disables the phase correction for the global phase added in some cases by the algorithm |
 
 ***
 
@@ -255,7 +255,10 @@ x q[2];
 ```
 
 ## Physical device mapping
-The mapper 
+The mapper rewrites the input circuit to fit the constraints of a particular physical device. Physical devices are defined by a number of qubits and a connectivity map giving the available qubit-qubit couplings. Optionally, devices may give average fidelities of single qubit gates on each qubit, and an average fidelity of each coupling.
+
+Given a particular device, the mapper generates an initial _layout_ of the circuit onto the physical hardware by selecting which physical qubit each logical qubit is mapped to. Then the circuit is rewritten so that all `CX` gates are between coupled qubits (with the correct direction).
+
 > Note: example devices are defined in the synthewareQ library. New devices can be added by creating `mapping::device` objects.
 
 ***
@@ -271,16 +274,47 @@ Example:
 
 ## Resource estimation
 
+The resource estimator takes a QASM circuit and prints out circuit statistics, notably the number of bits/qubits, the number of each type of gate and the circuit depth. By default, all gates declared in qelib1.inc are considered atomic and are not decomposed into lower-level gates (i.e. `U` and `CX`) to assess gate counts.
+
 ***
 
 Usage:
 ```
-./resource_estimator < FILE.qasm
+./resource_estimator [OPTIONS] < FILE.qasm
 ```
+| Option | Description |
+| --- | --- |
+| `--box-gates` | Counts all gate applications as atomic. That is, does not count the resources associated with the decomposition of a gate |
+| `--unbox-qelib` | When `--box-gates` is not turn on, also unboxes gates from the standard library |
+| `--no-merge-dagger` | Counts gate and their inverses separately |
 
 ***
 
 Example:
+```console
+foo@bar$ cat resource_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+gate foo x,y,z {
+  ccx x,y,z;
+  cx x,y;
+}
+
+qreg q[3];
+
+t q[0];
+tdg q[2];
+foo q[0],q[1],q[2];
+
+foo@bar$ ./resource_estimator < resource_example.qasm
+Resources used:
+  cx: 1
+  depth: 3
+  ccx: 1
+  qubits: 3
+  t: 2
+```
 
 ## Compilation
 
