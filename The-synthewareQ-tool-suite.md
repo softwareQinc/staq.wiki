@@ -37,16 +37,18 @@ Usage:
 
 Example:
 ```
+OPENQASM 2.0;
+
 qreg a[2];
 qreg b[2];
-
 CX a,b;
 ```
-desugars to 
+desugars to
 ```
+OPENQASM 2.0;
+
 qreg a[2];
 qreg b[2];
-
 CX a[0],b[0];
 CX a[1],b[1];
 ```
@@ -65,13 +67,41 @@ Options:
 
 | Option | Description |
 | --- | --- |
-| `--keep-decls` | Setting this flag will cause the inliner to keep the (inlined) gate declarations in the source |
+| `--clear-decls` | Setting this flag will cause the inliner to remove the inlined gate declarations in the source |
 | `--inline-stdlib` | Setting this flag will inline *all* gate declarations, including those in qelib1.inc |
 | `--ancilla-name STR` | This option sets the name of the ancilla register to hold all [local ancillas](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#local-ancillas) |
 
 ***
 
 Example:
+```
+OPENQASM 2.0;
+include "qelib1.inc";
+
+gate swap x,y {
+  cx x,y;
+  cx y,x;
+  cx x,y;
+}
+
+qreg q[2];
+swap q[0],q[1];
+```
+inlines with default arguments to
+```
+include "qelib1.inc";
+
+gate swap x,y {
+  cx x,y;
+  cx y,x;
+  cx x,y;
+}
+
+qreg q[2];
+cx q[0],q[1];
+cx q[1],q[0];
+cx q[0],q[1];
+```
 
 ### Oracle synthesis
 Synthesizes [oracles](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#oracle-declarations) declared by verilog files. If successful, all oracle declarations in the input file are replaced with regular gate declarations.
