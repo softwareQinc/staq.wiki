@@ -36,15 +36,15 @@ Usage:
 ***
 
 Example:
-```
+```console
+foo@bar$ cat desugar_example.qasm
 OPENQASM 2.0;
 
 qreg a[2];
 qreg b[2];
 CX a,b;
-```
-desugars to
-```
+
+foo@bar$ ./desugar < desugar_example.qasm
 OPENQASM 2.0;
 
 qreg a[2];
@@ -63,8 +63,6 @@ Usage:
 ./inliner [OPTIONS] < FILE.qasm
 ```
 
-Options:
-
 | Option | Description |
 | --- | --- |
 | `--clear-decls` | Setting this flag will cause the inliner to remove the inlined gate declarations in the source |
@@ -74,7 +72,8 @@ Options:
 ***
 
 Example:
-```
+```console
+foo@bar$ cat inline_example.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -86,9 +85,9 @@ gate swap x,y {
 
 qreg q[2];
 swap q[0],q[1];
-```
-inlines with default arguments to
-```
+
+
+foo@bar$ ./inline < inline_example.qasm
 include "qelib1.inc";
 
 gate swap x,y {
@@ -116,14 +115,172 @@ Usage:
 ***
 
 Example:
+```console
+foo@bar$ cat or.v
+module top ( a, b, c );
+  input a,b;
+  output c;
+  assign c = a | b;
+endmodule
+
+foo@bar$ cat oracle_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+oracle OR x,y,z { "or.v" }
+
+foo@bar$ ./oracle_synthesizer < oracle_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+gate OR x,y,z { 
+  h z;
+  cx x,z;
+  t z;
+  cx y,z;
+  t z;
+  cx x,z;
+  tdg z;
+  cx y,z;
+  tdg z;
+  cx y,x;
+  tdg x;
+  cx y,x;
+  t y;
+  tdg x;
+  h z;
+  cx y,z;
+}
+```
 
 ### Circuit simplification
 
+Applies basic circuit simplifications. In particular, the simplifier cancels adjacent inverse gates.
+
+***
+
+Usage:
+```
+./simplifier [OPTIONS] < FILE.qasm
+```
+| Option | Description |
+| --- | --- |
+| --no-fixpoint | Prevents the simplifier from iterating until changes are no longer made |
+
+***
+
+Example:
+```console
+foo@bar$ cat simplification_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[2];
+
+h q[0];
+h q[0];
+
+cx q[0],q[1];
+barrier q[1];
+cx q[0],q[1];
+
+foo@bar$ ./simplifier < simplification_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[2];
+
+cx q[0],q[1];
+barrier q[1];
+cx q[0],q[1];
+```
+
 ### Rotation optimization
+Applies an optimization to reduce the number of small-angle rotation gates in all Pauli bases. The optimization in based on _Zhang, F. and Chen, J. [Optimizing T gates in Clifford+T circuit as π/4 rotations around Paulis](https://arxiv.org/abs/1903.12456)_, with extensions to allow arbitrary gates as well as to optimize rotation gates of arbitrary angles.
+> Note: the rotation optimizer currently replaces symbolic angle expressions with floating point numbers in merged gates.
+
+***
+
+Usage:
+```
+./rotation_optimizer [OPTIONS] < FILE.qasm
+```
+| Option | Description |
+| --- | --- |
+| --no-phase-correction | Disables the phase correction for the global phase added in some cases by the algorithm |
+
+***
+
+Example:
+```console
+foo@bar$ cat rotation_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[3];
+
+t q[0];
+t q[0];
+
+rx(pi/4) q[1];
+h q[1];
+rz(pi/4) q[1];
+h q[1];
+
+t q[2];
+x q[2];
+t q[2];
+x q[2];
+
+foo@bar$ ./rotation_optimizer < rotation_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[2];
+
+s q[0];
+
+h q[1];
+rz(1.5708) q[1];
+h q[1];
+
+x q[2];
+h q[2];
+s q[2];
+h q[2];
+s q[2];
+h q[2];
+s q[2];
+x q[2];
+```
 
 ### Physical hardware mapping
+The mapper 
+> Note: example devices are defined in the synthewareQ library. New devices can be added by creating `mapping::device` objects.
+
+***
+
+Usage:
+```
+./mapper [OPTIONS] < FILE.qasm
+```
+
+***
+
+Example:
 
 ### Resource estimation
+
+***
+
+Usage:
+```
+./resource_estimator < FILE.qasm
+```
+
+***
+
+Example:
 
 ### Compilation
 
