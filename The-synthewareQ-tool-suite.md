@@ -207,7 +207,7 @@ Usage:
 ```
 | Option | Description |
 | --- | --- |
-| `--no-phase-correction` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Disables the phase correction for the global phase added in some cases by the algorithm |
+| `--no-phase-correction` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Disables the phase correction for the global phase added in some cases by the algorithm |
 
 ***
 
@@ -286,7 +286,7 @@ Usage:
 | --- | --- |
 | `--box-gates` | Counts all gate applications as atomic. That is, does not count the resources associated with the decomposition of a gate |
 | `--unbox-qelib` | When `--box-gates` is not turn on, also unboxes gates from the standard library |
-| `--no-merge-dagger` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Counts gate and their inverses separately |
+| `--no-merge-dagger` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Counts gate and their inverses separately |
 
 ***
 
