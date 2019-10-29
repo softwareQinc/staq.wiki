@@ -358,8 +358,957 @@ Resources used:
 
 ### Quil
 
+***
+
+Usage:
+```
+./quil_compiler < FILE.qasm
+```
+
+***
+
+Example:
+```console
+foo@bar$ cat teleport.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+ 
+gate bell x,y {
+  h x;
+  cx x,y;
+}
+
+qreg q[1];
+qreg anc[2];
+creg c0[1];
+creg c1[1];
+
+bell anc[0],anc[1];
+cx q,anc[0];
+h q;
+measure q -> c0[0];
+measure anc[0] -> c1[0];
+if(c0==1) z anc[1];
+if(c1==1) x anc[1];
+
+foo@bar$ ./quil_compiler < teleport.qasm
+DEFGATE X:
+    0, 1
+    1, 0
+
+DEFGATE CNOT:
+    1, 0, 0, 0
+    0, 1, 0, 0
+    0, 0, 0, 1
+    0, 0, 1, 0
+
+DEFGATE U(%theta, %phi, %lambda):
+    EXP(-i*(%phi+%lambda)/2)*COS(%theta/2), -EXP(-i*(%phi-%lambda)/2)*SIN(%theta/2)
+    EXP(i*(%phi-%lambda)/2)*SIN(%theta/2), EXP(i*(%phi+%lambda)/2)*COS(%theta/2)
+
+DEFCIRCUIT CLEAR q scratch_bit:
+    MEASURE q scratch_bit
+    JUMP-UNLESS @end scratch_bit
+    X q
+    LABEL @end
+
+bell 1 2
+CNOT 0 1
+H 0
+MEASURE 0 0
+MEASURE 1 1
+JUMP-UNLESS @end430 [0]
+Z 2
+LABEL @end430
+JUMP-UNLESS @end434 [1]
+X 2
+LABEL @end434
+```
+
 ### ProjectQ
+
+***
+
+Usage:
+```
+./quil_compiler < FILE.qasm
+```
+
+***
+
+Example:
+```console
+foo@bar$ cat teleport.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+ 
+gate bell x,y {
+  h x;
+  cx x,y;
+}
+
+qreg q[1];
+qreg anc[2];
+creg c0[1];
+creg c1[1];
+
+bell anc[0],anc[1];
+cx q,anc[0];
+h q;
+measure q -> c0[0];
+measure anc[0] -> c1[0];
+if(c0==1) z anc[1];
+if(c1==1) x anc[1];
+
+foo@bar$ ./projectq_compiler < teleport.qasm
+from projectq import MainEngine, ops
+from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
+import numpy as np
+
+def SdagGate(): return ops.Sdag
+def TdagGate(): return ops.Tdag
+def CNOTGate(): return ops.CNOT
+def CZGate(): return ops.CZ
+def CCXGate(): return ops.Toffoli
+
+class UGate(ops.BasicGate):
+    def __init__(self, theta, phi, lambd):
+        ops.BasicGate.__init__(self)
+        self.theta = theta
+        self.phi = phi
+        self.lambd = lambd
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.theta) + "," \
+               + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def tex_str(self):
+        return str(self.__class__.__name__) + "$(" + str(self.theta) + "," \
+               + str(self.phi) + "," + str(self.lambd) + ")$"
+
+    def get_inverse(self):
+        tmp = 2 * pi
+        return self.__class__(-self.theta + tmp, -self.lambd + tmp, -self.phi + tmp)
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return self.theta == other.theta \
+                   & self.phi == other.phi \
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    @property
+    def matrix(self):
+        return np.matrix([[exp(-1j*(self.phi+self.lambd)/2)*cos(self.theta/2),
+                           -exp(-1j*(self.phi-self.lambd)/2)*sin(self.theta/2)],
+                          [exp(1j*(self.phi-self.lambd)/2)*sin(self.theta/2),
+                           exp(1j*(self.phi+self.lambd)/2)*cos(self.theta/2)]])
+
+class ResetGate(ops.FastForwardingGate):
+    def __str__(self):
+        return "Reset"
+
+    def __or__(self, qubit):
+        ops.Measure | qubit
+        if int(qubit):
+            ops.X | qubit
+Reset = ResetGate()
+
+class u3(ops.BasicGate):
+    def __init__(self, theta, phi, lambd):
+        ops.BasicGate.__init__(self)
+        self.theta = theta
+        self.phi = phi
+        self.lambd = lambd
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.theta) + "," + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.theta == other.theta\
+                   & self.phi == other.phi\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 1:
+            raise TypeError("Expected 1 qubits, given " + len(qubits))
+        q = qubits[0]
+
+        UGate(theta, phi, lambd) | q
+
+class u2(ops.BasicGate):
+    def __init__(self, phi, lambd):
+        ops.BasicGate.__init__(self)
+        self.phi = phi
+        self.lambd = lambd
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.phi == other.phi\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 1:
+            raise TypeError("Expected 1 qubits, given " + len(qubits))
+        q = qubits[0]
+
+        UGate(pi/2, phi, lambd) | q
+
+class u0(ops.BasicGate):
+    def __init__(self, gamma):
+        ops.BasicGate.__init__(self)
+        self.gamma = gamma
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.gamma) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.gamma == other.gamma
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 1:
+            raise TypeError("Expected 1 qubits, given " + len(qubits))
+        q = qubits[0]
+
+        UGate(0, 0, 0) | q
+
+class cy(ops.BasicGate):
+    def __init__(self, ):
+        ops.BasicGate.__init__(self)
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        SdagGate() | (b)
+        CNOTGate() | (a, b)
+        ops.SGate() | (b)
+
+class swap(ops.BasicGate):
+    def __init__(self, ):
+        ops.BasicGate.__init__(self)
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        CNOTGate() | (a, b)
+        CNOTGate() | (b, a)
+        CNOTGate() | (a, b)
+
+class ch(ops.BasicGate):
+    def __init__(self, ):
+        ops.BasicGate.__init__(self)
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        ops.HGate() | (b)
+        SdagGate() | (b)
+        CNOTGate() | (a, b)
+        ops.HGate() | (b)
+        ops.TGate() | (b)
+        CNOTGate() | (a, b)
+        ops.TGate() | (b)
+        ops.HGate() | (b)
+        ops.SGate() | (b)
+        ops.XGate() | (b)
+        ops.SGate() | (a)
+
+class cu3(ops.BasicGate):
+    def __init__(self, theta, phi, lambd):
+        ops.BasicGate.__init__(self)
+        self.theta = theta
+        self.phi = phi
+        self.lambd = lambd
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.theta) + "," + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.theta == other.theta\
+                   & self.phi == other.phi\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        c = qubits[0]
+        t = qubits[1]
+
+        ops.Rz((lambd-phi)/2) | (t)
+        CNOTGate() | (c, t)
+        u3(-(theta/2), 0, -((phi+lambd)/2)) | (t)
+        CNOTGate() | (c, t)
+        u3(theta/2, phi, 0) | (t)
+
+class bell(ops.BasicGate):
+    def __init__(self, ):
+        ops.BasicGate.__init__(self)
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def __hash__(self):
+        return hash(str(self))
+
+    def __or__(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        x = qubits[0]
+        y = qubits[1]
+
+        ops.HGate() | (x)
+        CNOTGate() | (x, y)
+
+if __name__ == "__main__":
+    eng = MainEngine()
+    q = eng.allocate_qureg(1)
+    anc = eng.allocate_qureg(2)
+    c0 = [None] * 1
+    c1 = [None] * 1
+    bell() | (anc[0], anc[1])
+    CNOTGate() | (q[0], anc[0])
+    ops.HGate() | (q[0])
+    ops.Measure | q[0]
+    c0[0] = int(q[0])
+    ops.Measure | anc[0]
+    c1[0] = int(anc[0])
+    if sum(v<<i for i, v in enumerate(c0[::-1])) == 1:
+        ops.ZGate() | (anc[1])
+    if sum(v<<i for i, v in enumerate(c1[::-1])) == 1:
+        ops.XGate() | (anc[1])
+```
 
 ### Q#
 
+***
+
+Usage:
+```
+./quil_compiler < FILE.qasm
+```
+
+***
+
+Example:
+```console
+foo@bar$ cat teleport.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+ 
+gate bell x,y {
+  h x;
+  cx x,y;
+}
+
+qreg q[1];
+qreg anc[2];
+creg c0[1];
+creg c1[1];
+
+bell anc[0],anc[1];
+cx q,anc[0];
+h q;
+measure q -> c0[0];
+measure anc[0] -> c1[0];
+if(c0==1) z anc[1];
+if(c1==1) x anc[1];
+
+foo@bar$ ./qsharp_compiler < teleport.qasm
+namespace Quantum.SynthewareQ {
+    open Microsoft.Quantum.Intrinsic;
+    open Microsoft.Quantum.Convert;
+    open Microsoft.Quantum.Canon;
+    open Microsoft.Quantum.Math;
+
+    operation U(theta : Double, phi : Double, lambda : Double, q : Qubit) : Unit {
+        Rz(lambda, q);
+        Ry(theta, q);
+        Rz(phi, q);
+    }
+    operation u3(theta : Double, phi : Double, lambda : Double, q : Qubit) : Unit {
+        U(theta, phi, lambda, q);
+
+    }
+
+    operation u2(phi : Double, lambda : Double, q : Qubit) : Unit {
+        U(PI()/2.0, phi, lambda, q);
+
+    }
+
+    operation u0(gamma : Double, q : Qubit) : Unit {
+        U(0.0, 0.0, 0.0, q);
+
+    }
+
+    operation cy(a : Qubit, b : Qubit) : Unit {
+        (Adjoint S)(b);
+        CNOT(a, b);
+        S(b);
+
+    }
+
+    operation swap(a : Qubit, b : Qubit) : Unit {
+        CNOT(a, b);
+        CNOT(b, a);
+        CNOT(a, b);
+
+    }
+
+    operation cu3(theta : Double, phi : Double, lambda : Double, c : Qubit, t : Qubit) : Unit {
+        Rz((lambda-phi)/2.0, t);
+        CNOT(c, t);
+        u3(-(theta/2.0), 0.0, -((phi+lambda)/2.0), t);
+        CNOT(c, t);
+        u3(theta/2.0, phi, 0.0, t);
+
+    }
+
+    operation bell(x : Qubit, y : Qubit) : Unit {
+        H(x);
+        CNOT(x, y);
+
+    }
+
+    operation Circuit() : Unit {
+        using (q = Qubit[1]) {
+            using (anc = Qubit[2]) {
+                mutable c0 = new Result[1];
+                mutable c1 = new Result[1];
+                bell(anc[0], anc[1]);
+                CNOT(q[0], anc[0]);
+                H(q[0]);
+                set c0 w/= 0 <- M(q[0]);
+                set c1 w/= 0 <- M(anc[0]);
+                if (ResultArrayAsInt(c0) == 1) {// if (c0==1) z anc[1];
+                    Z(anc[1]);
+                }
+                if (ResultArrayAsInt(c1) == 1) {// if (c1==1) x anc[1];
+                    X(anc[1]);
+                }
+
+                ResetAll(anc);
+            }
+            ResetAll(q);
+        }
+    }
+}
+```
+
 ### Cirq
+
+***
+
+Usage:
+```
+./quil_compiler < FILE.qasm
+```
+
+***
+
+Example:
+```console
+foo@bar$ cat teleport.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+ 
+gate bell x,y {
+  h x;
+  cx x,y;
+}
+
+qreg q[1];
+qreg anc[2];
+creg c0[1];
+creg c1[1];
+
+bell anc[0],anc[1];
+cx q,anc[0];
+h q;
+measure q -> c0[0];
+measure anc[0] -> c1[0];
+//if(c0==1) z anc[1];
+//if(c1==1) x anc[1];
+
+foo@bar$ ./cirq_compiler < teleport.qasm
+import cirq
+import numpy as np
+from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
+
+class UGate(cirq.SingleQubitMatrixGate):
+    def __init__(self, theta, phi, lambd):
+        mat = np.matrix([[exp(-1j*(phi+lambd)/2)*cos(theta/2),
+                          -exp(-1j*(phi-lambd)/2)*sin(theta/2)],
+                         [exp(1j*(phi-lambd)/2)*sin(theta/2),
+                          exp(1j*(phi+lambd)/2)*cos(theta/2)]])
+        cirq.SingleQubitMatrixGate.__init__(self, mat)
+        self.theta = theta
+        self.phi = phi
+        self.lambd = lambd
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.theta) + "," \
+               + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return self.theta == other.theta \
+                   & self.phi == other.phi \
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+class u3(cirq.Gate):
+    def __init__(self, theta, phi, lambd):
+        self.theta = theta
+        self.phi = phi
+        self.lambd = lambd
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.theta) + "," + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.theta == other.theta\
+                   & self.phi == other.phi\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 1:
+            raise TypeError("Expected 1 qubits, given " + len(qubits))
+        q = qubits[0]
+
+        return [
+            UGate(theta, phi, lambd)(q),
+        ]
+    def num_qubits(self):
+        return 1
+
+class u2(cirq.Gate):
+    def __init__(self, phi, lambd):
+        self.phi = phi
+        self.lambd = lambd
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.phi == other.phi\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 1:
+            raise TypeError("Expected 1 qubits, given " + len(qubits))
+        q = qubits[0]
+
+        return [
+            UGate(pi/2, phi, lambd)(q),
+        ]
+    def num_qubits(self):
+        return 1
+
+class u0(cirq.Gate):
+    def __init__(self, gamma):
+        self.gamma = gamma
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.gamma) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.gamma == other.gamma
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 1:
+            raise TypeError("Expected 1 qubits, given " + len(qubits))
+        q = qubits[0]
+
+        return [
+            UGate(0, 0, 0)(q),
+        ]
+    def num_qubits(self):
+        return 1
+
+class cyInit(cirq.Gate):
+    def __init__(self):
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        return [
+            (cirq.S**(-1))(b),
+            cirq.CNOT(a, b),
+            cirq.S(b),
+        ]
+    def num_qubits(self):
+        return 2
+cy = cyInit()
+
+class swapInit(cirq.Gate):
+    def __init__(self):
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        return [
+            cirq.CNOT(a, b),
+            cirq.CNOT(b, a),
+            cirq.CNOT(a, b),
+        ]
+    def num_qubits(self):
+        return 2
+swap = swapInit()
+
+class chInit(cirq.Gate):
+    def __init__(self):
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        return [
+            cirq.H(b),
+            (cirq.S**(-1))(b),
+            cirq.CNOT(a, b),
+            cirq.H(b),
+            cirq.T(b),
+            cirq.CNOT(a, b),
+            cirq.T(b),
+            cirq.H(b),
+            cirq.S(b),
+            cirq.X(b),
+            cirq.S(a),
+        ]
+    def num_qubits(self):
+        return 2
+ch = chInit()
+
+class crz(cirq.Gate):
+    def __init__(self, lambd):
+        self.lambd = lambd
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        return [
+            cirq.Rz(lambd/2)(b),
+            cirq.CNOT(a, b),
+            cirq.Rz(-(lambd/2))(b),
+            cirq.CNOT(a, b),
+        ]
+    def num_qubits(self):
+        return 2
+
+class cu1(cirq.Gate):
+    def __init__(self, lambd):
+        self.lambd = lambd
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        a = qubits[0]
+        b = qubits[1]
+
+        return [
+            cirq.Rz(lambd/2)(a),
+            cirq.CNOT(a, b),
+            cirq.Rz(-(lambd/2))(b),
+            cirq.CNOT(a, b),
+            cirq.Rz(lambd/2)(b),
+        ]
+    def num_qubits(self):
+        return 2
+
+class cu3(cirq.Gate):
+    def __init__(self, theta, phi, lambd):
+        self.theta = theta
+        self.phi = phi
+        self.lambd = lambd
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" + str(self.theta) + "," + str(self.phi) + "," + str(self.lambd) + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True\
+                   & self.theta == other.theta\
+                   & self.phi == other.phi\
+                   & self.lambd == other.lambd
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        c = qubits[0]
+        t = qubits[1]
+
+        return [
+            cirq.Rz((lambd-phi)/2)(t),
+            cirq.CNOT(c, t),
+            u3(-(theta/2), 0, -((phi+lambd)/2))(t),
+            cirq.CNOT(c, t),
+            u3(theta/2, phi, 0)(t),
+        ]
+    def num_qubits(self):
+        return 2
+
+class bellInit(cirq.Gate):
+    def __init__(self):
+        return
+
+    def __str__(self):
+        return str(self.__class__.__name__) + "(" +  + ")"
+
+    def __eq__(self, other):
+        if isinstance(other, self.__class__):
+            return True
+        else:
+            return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+    def _decompose_(self, qubits):
+        if len(qubits) != 2:
+            raise TypeError("Expected 2 qubits, given " + len(qubits))
+        x = qubits[0]
+        y = qubits[1]
+
+        return [
+            cirq.H(x),
+            cirq.CNOT(x, y),
+        ]
+    def num_qubits(self):
+        return 2
+bell = bellInit()
+
+q = [cirq.NamedQubit("q[i]") for i in range(1)]
+anc = [cirq.NamedQubit("anc[i]") for i in range(2)]
+circuit = cirq.Circuit()
+circuit.append([
+    bell(anc[0], anc[1]),
+    cirq.CNOT(q[0], anc[0]),
+    cirq.H(q[0]),
+    cirq.measure(q[0], key="c0[0]"),
+    cirq.measure(anc[0], key="c1[0]"),
+])
+```
