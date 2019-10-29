@@ -284,7 +284,7 @@ Usage:
 ```
 | Option | Description |
 | --- | --- |
-| `--box-gates` | Counts all gate applications as atomic. That is, does not count the resources associated with the decomposition of a gate |
+| `--box-gates` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Counts all gate applications as atomic. That is, does not count the resources associated with the decomposition of a gate |
 | `--unbox-qelib` | When `--box-gates` is not turn on, also unboxes gates from the standard library |
 | `--no-merge-dagger` | Counts gate and their inverses separately |
 
