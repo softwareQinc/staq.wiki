@@ -232,7 +232,10 @@ Resource estimates for showcase.qasm:
   t: 42
 ```
 
-This common inline, rotation-fold, simplify sequence can be applied simply with the `-O2` optimization flag, while `-O1` applies the comparable intraprocedural (i.e. not inlined) optimization. The resulting circuit compiled with `-O2` is shown below.
+This common inline, rotation-fold, simplify sequence can be applied simply with the `-O2` optimization flag, while `-O1` applies the comparable intraprocedural (i.e. not inlined) optimization. The resulting circuit compiled with `-O2` can be viewed below.
+
+<details><summary>Click to expand</summary>
+<p>
 
 ```console
 foo@bar:$ ./synthewareQ -S -O2 showcase.qasm
@@ -362,7 +365,248 @@ s a[1];
 h anc[0];
 ```
 
+</p>
+</details>
+
 ### Device mapping
+
+While in some cases it may be desirable to optimize a circuit and return it for use in other contexts, one may also want to _map_ the circuit to a particular physical device with constraints on which qubits can be coupled -- in particular, between which qubits a `CX` gate may be applied. QASM circuits can be mapped to a physical device via the `--map-to-device` or `-m` flag.
+
+```console
+foo@bar:$ ./synthewareQ -S -O2 --map-to-device -f resources showcase.qasm
+Resource estimates for showcase.qasm:
+  U(0,0,-1.5708): 3
+  U(0,0,1.5708): 5
+  U(1.5708,0,3.14159): 18
+  CX: 50
+  U(0,0,0.785398): 21
+  qubits: 7
+  depth: 103
+  U(0,0,-0.785398): 21
+```
+
+To map to a physical device, all gates are inlined to the primitive QASM gates `CX` and `U`. In this case, the number of `CX` gates has not been increased by the mapping as the default device is fully-connected. On the other hand, when switching to a square 9-qubit lattice (via the option `--device square9` or `-d square9`), the number of `CX` gates increases dramatically.
+
+```console
+foo@bar:$ ./synthewareQ -S -O2 -m --device square9 -f resources showcase.qasm
+Resource estimates for showcase.qasm:
+  U(0,0,-1.5708): 3
+  U(0,0,1.5708): 5
+  U(1.5708,0,3.14159): 18
+  CX: 185
+  U(0,0,0.785398): 21
+  qubits: 7
+  depth: 176
+  U(0,0,-0.785398): 21
+```
+
+To decrease the `CX` counts, the synthewareQ compiler offers a variety of algorithms for generating both and initial mapping from logical to physical qubits (`--layout`,`-l`), and for mapping the remaining decoupled `CX` gates (`--mapping-alg`,`-M`). In this case the `bestfit` and `steiner` algorithms give the best `CX` count:
+
+```console
+foo@bar:$ ./synthewareQ -S -O2 -m -d square9 -l bestfit -M steiner -f resources showcase.qasm
+Resource estimates for showcase.qasm:
+  U(0,0,-1.5708): 3
+  U(0,0,1.5708): 5
+  U(1.5708,0,3.14159): 18
+  U(0,0,0.785398): 21
+  CX: 110
+  qubits: 7
+  depth: 153
+  U(0,0,-0.785398): 21
+```
+
+Typically it is best to try a compilation task with a few choices of algorithms and see what works best. The resulting circuit can be viewed below
+<details><summary>Click to expand</summary>
+<p>
+
+```console
+foo@bar:$ ./synthewareQ -S -O2 -m -d square9 -l bestfit -M steiner showcase.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[7];
+U(pi/2,0,pi) q[1];
+U(0,0,0.785398) q[1];
+CX q[2],q[1];
+U(0,0,-0.785398) q[1];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,-0.785398) q[0];
+CX q[2],q[1];
+CX q[1],q[0];
+U(pi/2,0,pi) q[1];
+U(pi/2,0,pi) q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+U(pi/2,0,pi) q[0];
+U(pi/2,0,pi) q[4];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+U(pi/2,0,pi) q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+U(pi/2,0,pi) q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+CX q[4],q[1];
+CX q[1],q[0];
+U(pi/2,0,pi) q[4];
+U(pi/2,0,pi) q[1];
+U(0,0,1.5708) q[2];
+U(0,0,1.5708) q[1];
+CX q[2],q[1];
+U(0,0,-1.5708) q[1];
+U(0,0,1.5708) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,-1.5708) q[0];
+CX q[1],q[0];
+U(0,0,1.5708) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,-1.5708) q[0];
+CX q[2],q[1];
+CX q[1],q[0];
+U(pi/2,0,pi) q[1];
+U(pi/2,0,pi) q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+U(pi/2,0,pi) q[0];
+U(pi/2,0,pi) q[6];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+CX q[6],q[5];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+CX q[6],q[5];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+U(pi/2,0,pi) q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[1],q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+CX q[1],q[0];
+U(0,0,0.785398) q[0];
+CX q[5],q[0];
+U(0,0,-0.785398) q[0];
+CX q[2],q[1];
+CX q[3],q[2];
+CX q[2],q[1];
+U(pi/2,0,pi) q[0];
+CX q[5],q[0];
+CX q[6],q[5];
+CX q[5],q[0];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+U(0,0,-0.785398) q[0];
+CX q[5],q[0];
+CX q[6],q[5];
+CX q[5],q[0];
+U(0,0,0.785398) q[0];
+CX q[1],q[0];
+U(pi/2,0,pi) q[6];
+U(pi/2,0,pi) q[1];
+U(0,0,1.5708) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-0.785398) q[2];
+U(0,0,-0.785398) q[1];
+CX q[2],q[1];
+U(0,0,-0.785398) q[1];
+CX q[0],q[1];
+U(0,0,0.785398) q[1];
+CX q[2],q[1];
+U(0,0,0.785398) q[1];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+CX q[0],q[1];
+U(pi/2,0,pi) q[1];
+```
+
+</p>
+</details>
 
 ### Output
 
