@@ -610,6 +610,232 @@ U(pi/2,0,pi) q[1];
 
 ### Output
 
+By default `synthewareQ` outputs QASM code to standard output. However, circuits can also be translated to [Quil](https://en.wikipedia.org/wiki/Quil_(instruction_set_architecture)), [ProjectQ](https://projectq.ch/), [Q#](https://en.wikipedia.org/wiki/Q_Sharp) or [Cirq](https://github.com/quantumlib/Cirq) format with the `-f` option, and further optionally written to a file by specifying `--output` or `-o`, followed by a filename. The code block below shows the resulting circuit compiled for the 8 qubit Rigetti Agave device, and output in Quil format
+
+<details><summary>Click to expand</summary>
+<p>
+
+```console
+foo@bar:$ ./synthewareQ -S -O2 -m -d rigetti8 -l eager -M steiner -f quil showcase.qasm
+DEFGATE X:
+    0, 1
+    1, 0
+
+DEFGATE CNOT:
+    1, 0, 0, 0
+    0, 1, 0, 0
+    0, 0, 0, 1
+    0, 0, 1, 0
+
+DEFGATE U(%theta, %phi, %lambda):
+    EXP(-i*(%phi+%lambda)/2)*COS(%theta/2), -EXP(-i*(%phi-%lambda)/2)*SIN(%theta/2)
+    EXP(i*(%phi-%lambda)/2)*SIN(%theta/2), EXP(i*(%phi+%lambda)/2)*COS(%theta/2)
+
+DEFCIRCUIT CLEAR q scratch_bit:
+    MEASURE q scratch_bit
+    JUMP-UNLESS @end scratch_bit
+    X q
+    LABEL @end
+
+U(pi/2, 0, pi) 4
+U(0, 0, 0.785398) 4
+CNOT 5 4
+U(0, 0, -0.785398) 4
+U(0, 0, 0.785398) 3
+CNOT 4 3
+CNOT 5 4
+CNOT 4 3
+U(0, 0, -0.785398) 3
+CNOT 4 3
+U(0, 0, 0.785398) 3
+CNOT 4 3
+CNOT 5 4
+CNOT 4 3
+U(0, 0, -0.785398) 3
+CNOT 5 4
+CNOT 4 3
+U(pi/2, 0, pi) 4
+U(pi/2, 0, pi) 3
+U(0, 0, 0.785398) 3
+CNOT 2 3
+U(0, 0, -0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, 0.785398) 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, -0.785398) 3
+U(pi/2, 0, pi) 3
+U(pi/2, 0, pi) 1
+U(0, 0, 0.785398) 3
+CNOT 4 3
+U(0, 0, -0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 2 3
+U(0, 0, 0.785398) 3
+CNOT 4 3
+U(0, 0, -0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 2 3
+U(pi/2, 0, pi) 3
+U(0, 0, 0.785398) 3
+CNOT 2 3
+U(0, 0, -0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, 0.785398) 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, -0.785398) 3
+U(pi/2, 0, pi) 3
+U(0, 0, -0.785398) 3
+CNOT 4 3
+U(0, 0, 0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 2 3
+U(0, 0, -0.785398) 3
+CNOT 4 3
+U(0, 0, 0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 2 3
+U(pi/2, 0, pi) 1
+U(pi/2, 0, pi) 4
+U(0, 0, 1.5708) 5
+U(0, 0, 1.5708) 4
+CNOT 5 4
+U(0, 0, -1.5708) 4
+U(0, 0, 1.5708) 3
+CNOT 4 3
+CNOT 5 4
+CNOT 4 3
+U(0, 0, -1.5708) 3
+CNOT 4 3
+U(0, 0, 1.5708) 3
+CNOT 4 3
+CNOT 5 4
+CNOT 4 3
+U(0, 0, -1.5708) 3
+CNOT 5 4
+CNOT 4 3
+U(pi/2, 0, pi) 4
+U(pi/2, 0, pi) 3
+U(0, 0, 0.785398) 3
+CNOT 2 3
+U(0, 0, -0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, 0.785398) 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, -0.785398) 3
+U(pi/2, 0, pi) 3
+U(pi/2, 0, pi) 6
+U(0, 0, 0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 0 1
+CNOT 7 0
+CNOT 6 7
+CNOT 7 0
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, -0.785398) 3
+CNOT 4 3
+U(0, 0, 0.785398) 3
+CNOT 2 3
+CNOT 1 2;
+CNOT 0 1
+CNOT 7 0
+CNOT 6 7
+CNOT 7 0
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, -0.785398) 3
+CNOT 4 3
+U(pi/2, 0, pi) 3
+U(0, 0, 0.785398) 3
+CNOT 2 3
+U(0, 0, -0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, 0.785398) 3
+CNOT 1 2
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, -0.785398) 3
+U(pi/2, 0, pi) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 0 1
+CNOT 7 0
+CNOT 6 7
+CNOT 7 0
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, 0.785398) 3
+CNOT 4 3
+U(0, 0, -0.785398) 3
+CNOT 2 3
+CNOT 1 2
+CNOT 0 1
+CNOT 7 0
+CNOT 6 7
+CNOT 7 0
+CNOT 0 1
+CNOT 1 2
+CNOT 2 3
+U(0, 0, 0.785398) 3
+CNOT 4 3
+U(pi/2, 0, pi) 6
+U(pi/2, 0, pi) 4
+U(0, 0, 1.5708) 5
+CNOT 4 5
+CNOT 3 4
+CNOT 4 5
+U(0, 0, -0.785398) 5
+U(0, 0, -0.785398) 4
+CNOT 5 4
+U(0, 0, -0.785398) 4
+CNOT 3 4
+U(0, 0, 0.785398) 4
+CNOT 5 4
+U(0, 0, 0.785398) 4
+CNOT 4 5
+CNOT 3 4
+CNOT 4 5
+CNOT 3 4
+U(pi/2, 0, pi) 4
+```
+
+</p>
+</details>
+
 # Usage
 Usage:
 ```
