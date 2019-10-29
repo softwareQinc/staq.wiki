@@ -270,7 +270,7 @@ Usage:
 ```
 | Option | Description |
 | --- | --- |
-| `-d (square9⎮fullycon9⎮rigetti8)` | Device to map the circuit onto (default=fullycon9) |
+| `-d (square9⎮fullycon9⎮rigetti8)` &nbsp; &nbsp;  | Device to map the circuit onto (default=fullycon9) |
 | `-l (linear⎮eager⎮bestfit)` | Algorithm used to generate an initial layout (default=linear) |
 | `-m (swap⎮steiner)` | Algorithm used to perform `CX` mapping (default=swap) |
 
