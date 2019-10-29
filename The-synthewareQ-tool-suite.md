@@ -356,7 +356,13 @@ Resources used:
 
 ## Compilation
 
+The synthewareQ library includes a number of compilers or _transpilers_ for translating openQASM to other common circuit description languages. The compilers are designed to keep the original structure of the QASM source as much as possible, using comparable idioms in the target language -- e.g., the ProjectQ transpiler translates gate declarations into ProjectQ gate classes rather than simple Python functions. Additionally, when possible built in gates are used to implement gates from qelib1.inc, rather than by the qelib1.inc gate decompositions. 
+
+Individual compilers are described in more detail below.
+
 ### Quil
+
+[Quil](https://en.wikipedia.org/wiki/Quil_(instruction_set_architecture)) is a quantum instruction set similar to QASM developed by [Rigetti](https://www.rigetti.com/). Quil code can be simulat with the [quilc](https://github.com/rigetti/quilc) compiler and executed on the Rigetti [QVM](https://github.com/rigetti/qvm). As both languages are designed as primitive instruction sets, the translation is largely one-to-one.
 
 ***
 
@@ -392,9 +398,9 @@ if(c0==1) z anc[1];
 if(c1==1) x anc[1];
 
 foo@bar$ ./quil_compiler < teleport.qasm
-####################################
-# Standard declarations suppressed #
-####################################
+######################################
+## Standard declarations suppressed ##
+######################################
 
 DEFCIRCUIT bell x y:
     H x
@@ -414,6 +420,8 @@ LABEL @end434
 ```
 
 ### ProjectQ
+
+[ProjectQ](https://projectq.ch/) is a Python library for quantum computing. It provides an API for writing, transforming and simulating quantum circuits. The compiler currently compiles to a standalone Python/ProjectQ program.
 
 ***
 
@@ -453,9 +461,9 @@ from projectq import MainEngine, ops
 from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
 import numpy as np
 
-####################################
-# Standard declarations suppressed #
-####################################
+######################################
+## Standard declarations suppressed ##
+######################################
 
 class bell(ops.BasicGate):
     def __init__(self, ):
@@ -505,6 +513,8 @@ if __name__ == "__main__":
 ```
 
 ### Q#
+
+[Q#](https://en.wikipedia.org/wiki/Q_Sharp) is a quantum programming language developed by [Microsoft](https://www.microsoft.com). The [QDK](https://www.microsoft.com/en-ca/quantum/development-kit) can be used to compile and simulate Q# code using the .NET runtime. Compiled circuits can be directly imported into Q# projects and accessed via the default namespace `Quantum.SynthewareQ`.
 
 ***
 
@@ -583,6 +593,8 @@ namespace Quantum.SynthewareQ {
 
 ### Cirq
 
+[Cirq](https://github.com/quantumlib/Cirq) is a Python library for quantum computing. Like ProjectQ, Cirq supports the writing, transforming and simulation of quantum circuits. It is newer and less developed than the other languages described in this document, and in particular as of 10/29/2019 does not support circuits with classical control.
+
 ***
 
 Usage:
@@ -621,9 +633,9 @@ import cirq
 import numpy as np
 from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
 
-####################################
-# Standard declarations suppressed #
-####################################
+######################################
+## Standard declarations suppressed ##
+######################################
 
 class bellInit(cirq.Gate):
     def __init__(self):
