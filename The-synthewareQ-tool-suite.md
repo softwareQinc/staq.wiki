@@ -259,7 +259,8 @@ The mapper rewrites the input circuit to fit the constraints of a particular phy
 
 Given a particular device, the mapper generates an initial _layout_ of the circuit onto the physical hardware by selecting which physical qubit each logical qubit is mapped to. Then the circuit is rewritten so that all `CX` gates are between coupled qubits (with the correct direction).
 
-> Note: example devices are defined in the synthewareQ library. New devices can be added by creating `mapping::device` objects.
+> Note: The mapper also fully inlines circuits to the builtin `U`, `CX` gate set
+> Hint: At present, devices are hard-coded into the executable. New devices can be added by creating [`mapping::device`](https://github.com/meamy/synthewareQ/master/include/mapping/device.hpp) objects and recompiling
 
 ***
 
@@ -267,10 +268,47 @@ Usage:
 ```
 ./mapper [OPTIONS] < FILE.qasm
 ```
+| Option | Description |
+| --- | --- |
+| `-d (square9⎮fullycon9⎮rigetti8)` | Device to map the circuit onto (default=fullycon9) |
+| `-l (linear⎮eager⎮bestfit)` | Algorithm used to generate an initial layout (default=linear) |
+| `-m (swap⎮steiner)` | Algorithm used to perform `CX` mapping (default=swap) |
 
 ***
 
 Example:
+```console
+foo@bar$ cat mapping_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg x[5];
+qreg y[4];
+
+cx x[0],y[0];
+cx x[1],y[1];
+cx x[2],y[2];
+cx x[3],y[3];
+cx x[4],y[0];
+
+foo@bar$ ./mapper -d square9 -l eager -m swap < mapper_example.qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[9];
+
+cx q[0],q[1];
+cx q[2],q[3];
+cx q[4],q[5];
+cx q[6],q[7];
+cx q[8],q[3];
+cx q[3],q[8];
+cx q[8],q[3];
+cx q[3],q[2];
+cx q[2],q[3];
+cx q[3],q[2];
+cx q[2],q[1];
+```
 
 ## Resource estimation
 
