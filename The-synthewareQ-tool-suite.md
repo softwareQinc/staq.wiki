@@ -392,25 +392,13 @@ if(c0==1) z anc[1];
 if(c1==1) x anc[1];
 
 foo@bar$ ./quil_compiler < teleport.qasm
-DEFGATE X:
-    0, 1
-    1, 0
+####################################
+# Standard declarations suppressed #
+####################################
 
-DEFGATE CNOT:
-    1, 0, 0, 0
-    0, 1, 0, 0
-    0, 0, 0, 1
-    0, 0, 1, 0
-
-DEFGATE U(%theta, %phi, %lambda):
-    EXP(-i*(%phi+%lambda)/2)*COS(%theta/2), -EXP(-i*(%phi-%lambda)/2)*SIN(%theta/2)
-    EXP(i*(%phi-%lambda)/2)*SIN(%theta/2), EXP(i*(%phi+%lambda)/2)*COS(%theta/2)
-
-DEFCIRCUIT CLEAR q scratch_bit:
-    MEASURE q scratch_bit
-    JUMP-UNLESS @end scratch_bit
-    X q
-    LABEL @end
+DEFCIRCUIT bell x y:
+    H x
+    CNOT x y
 
 bell 1 2
 CNOT 0 1
@@ -465,9 +453,9 @@ from projectq import MainEngine, ops
 from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
 import numpy as np
 
-##############################
-# Standard header suppressed #
-##############################
+####################################
+# Standard declarations suppressed #
+####################################
 
 class bell(ops.BasicGate):
     def __init__(self, ):
@@ -558,9 +546,9 @@ namespace Quantum.SynthewareQ {
     open Microsoft.Quantum.Canon;
     open Microsoft.Quantum.Math;
 
-    //---------------------------
-    // Standard header suppressed
-    //---------------------------
+    //---------------------------------
+    // Standard declarations suppressed
+    //---------------------------------
 
     operation bell(x : Qubit, y : Qubit) : Unit {
         H(x);
@@ -633,9 +621,9 @@ import cirq
 import numpy as np
 from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
 
-##############################
-# Standard header suppressed #
-##############################
+####################################
+# Standard declarations suppressed #
+####################################
 
 class bellInit(cirq.Gate):
     def __init__(self):
