@@ -67,7 +67,7 @@ Usage:
 | --- | --- |
 | `--clear-decls` | Setting this flag will cause the inliner to remove the inlined gate declarations in the source |
 | `--inline-stdlib` | Setting this flag will inline *all* gate declarations, including those in qelib1.inc |
-| `--ancilla-name STR` | This option sets the name of the ancilla register to hold all [local ancillas](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#local-ancillas) |
+| `--ancilla-name STR` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | This option sets the name of the ancilla register to hold all [local ancillas](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#local-ancillas) |
 
 ***
 
@@ -207,7 +207,7 @@ Usage:
 ```
 | Option | Description |
 | --- | --- |
-| `--no-phase-correction` | Disables the phase correction for the global phase added in some cases by the algorithm |
+| `--no-phase-correction` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Disables the phase correction for the global phase added in some cases by the algorithm |
 
 ***
 
@@ -284,9 +284,9 @@ Usage:
 ```
 | Option | Description |
 | --- | --- |
-| `--box-gates` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Counts all gate applications as atomic. That is, does not count the resources associated with the decomposition of a gate |
+| `--box-gates` | Counts all gate applications as atomic. That is, does not count the resources associated with the decomposition of a gate |
 | `--unbox-qelib` | When `--box-gates` is not turn on, also unboxes gates from the standard library |
-| `--no-merge-dagger` | Counts gate and their inverses separately |
+| `--no-merge-dagger` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Counts gate and their inverses separately |
 
 ***
 
