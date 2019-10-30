@@ -57,4 +57,23 @@ This page provides an overview of the synthewareQ library and the overall direct
 
 ## Included libs
 
+| Directory | Description |
+| --- | --- |
+| [`CLI`](https://github.com/CLIUtils/CLI11) | Parsing command line options. EPFL dependency |
+| [`caterpillar`](https://github.com/gmeuli/caterpillar) | EPFL library for quantum circuit synthesis |
+| [`easy`](https://github.com/hriener/easy) | EPFL library for ESOP manipulation |
+| [`ez`]() |  |
+| [`fmt`](https://github.com/fmtlib/fmt) | Output formatting. EPFL dependency |
+| [`glucose`](https://www.labri.fr/perso/lsimon/glucose/) | SAT solver. EPFL dependency |
+| [`googletest`](https://github.com/google/googletest) | GTest unit testing library |
+| [`kitty`](https://github.com/msoeken/kitty) | EPFL truth table library  |
+| [`lorina`](https://github.com/hriener/lorina) | EPFL library for parsing of classical logic formats |
+| [`mockturtle`](https://github.com/lsils/mockturtle) | EPFL library for logic network representation  |
+| [`pthreadwin32`](https://sourceware.org/pthreads-win32/) | Windows pthread compatibility. Glucose dependency.  |
+| [`rang`](https://github.com/agauniyal/rang) | Terminal colours. EPFL dependency |
+| [`sparsepp`](https://github.com/greg7mdp/sparsepp) | Hash map library. EPFL dependency |
+| [`tweedledum`](https://github.com/boschmitt/tweedledum) | EPFL library for general purpose quantum compilation  |
+| [`zlib`](https://zlib.net/) | Windows zlib compatibility. Glucose dependency.  |
+
+
 ## QASM
