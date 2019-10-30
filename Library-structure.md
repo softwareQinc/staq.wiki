@@ -74,5 +74,3 @@ This page provides an overview of the synthewareQ library and the overall direct
 | [`sparsepp`](https://github.com/greg7mdp/sparsepp) | Hash map library. EPFL dependency |
 | [`tweedledum`](https://github.com/boschmitt/tweedledum) | EPFL library for general purpose quantum compilation  |
 | [`zlib`](https://zlib.net/) | Windows zlib compatibility. Glucose dependency.  |
-
-## QASM
