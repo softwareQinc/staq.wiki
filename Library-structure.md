@@ -6,9 +6,9 @@ This page provides an overview of the synthewareQ library and the overall direct
 | --- | --- |
 | [`include`](#source) | The main source code directory |
 | [`libs`](#included-libs) | External header libraries |
-| [`qasm`](#qasm) | Example openQASM source files |
-| `synthewareQ` | The main synthewareQ compiler |
-| `tools` | Holds the synthewareQ tool suite |
+| `qasm` | Example openQASM source files |
+| [`synthewareQ`](https://github.com/meamy/synthewareQ/wiki/The-synthewareQ-compiler) | The main synthewareQ compiler |
+| [`tools`](https://github.com/meamy/synthewareQ/wiki/The-synthewareQ-tool-suite) | Holds the synthewareQ tool suite |
 | `unit_tests` | Unit tests for the synthewareQ library |
 
 ## Source
@@ -62,7 +62,7 @@ This page provides an overview of the synthewareQ library and the overall direct
 | [`CLI`](https://github.com/CLIUtils/CLI11) | Parsing command line options. EPFL dependency |
 | [`caterpillar`](https://github.com/gmeuli/caterpillar) | EPFL library for quantum circuit synthesis |
 | [`easy`](https://github.com/hriener/easy) | EPFL library for ESOP manipulation |
-| [`ez`]() |  |
+| `ez` | EPFL dependency |
 | [`fmt`](https://github.com/fmtlib/fmt) | Output formatting. EPFL dependency |
 | [`glucose`](https://www.labri.fr/perso/lsimon/glucose/) | SAT solver. EPFL dependency |
 | [`googletest`](https://github.com/google/googletest) | GTest unit testing library |
@@ -74,6 +74,5 @@ This page provides an overview of the synthewareQ library and the overall direct
 | [`sparsepp`](https://github.com/greg7mdp/sparsepp) | Hash map library. EPFL dependency |
 | [`tweedledum`](https://github.com/boschmitt/tweedledum) | EPFL library for general purpose quantum compilation  |
 | [`zlib`](https://zlib.net/) | Windows zlib compatibility. Glucose dependency.  |
-
 
 ## QASM
