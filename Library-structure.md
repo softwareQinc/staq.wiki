@@ -1,4 +1,4 @@
-This page provides an overview of the synthewareQ library and the overall directory structure.
+This page provides an overview of the staq library and the overall directory structure.
 
 # Repository
 
@@ -7,9 +7,9 @@ This page provides an overview of the synthewareQ library and the overall direct
 | [`include`](#source) | The main source code directory |
 | [`libs`](#included-libs) | External header libraries |
 | `qasm` | Example openQASM source files |
-| [`synthewareQ`](https://github.com/meamy/synthewareQ/wiki/The-synthewareQ-compiler) | The main synthewareQ compiler |
-| [`tools`](https://github.com/meamy/synthewareQ/wiki/The-synthewareQ-tool-suite) | Holds the synthewareQ tool suite |
-| `unit_tests` | Unit tests for the synthewareQ library |
+| [`staq`](https://github.com/softwareQinc/staq/wiki/The-staq-compiler) | The main staq compiler |
+| [`tools`](https://github.com/softwareQinc/staq/wiki/The-staq-tool-suite) | Holds the staq tool suite |
+| `unit_tests` | Unit tests for the staq library |
 
 ## Source
 

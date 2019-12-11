@@ -1,8 +1,8 @@
-All of the main functionality of the synthewareQ library is packaged up in a command line executable, `synthewareQ`. In particular, `synthewareQ` provides support for reading in openQASM (`.qasm`) files, performing a series of transformations, and outputting either resource estimates, or the resulting circuit in several common circuit description languages. This page provides details and examples of its usage to perform circuit synthesis, optimization, resource estimation and compilation tasks.
+All of the main functionality of the staq library is packaged up in a command line executable, `staq`. In particular, `staq` provides support for reading in openQASM (`.qasm`) files, performing a series of transformations, and outputting either resource estimates, or the resulting circuit in several common circuit description languages. This page provides details and examples of its usage to perform circuit synthesis, optimization, resource estimation and compilation tasks.
 
 # Overview
 
-To give an overview of some of the features of the synthewareQ compiler (and library), consider the below QASM circuit, found in the [qasm/](https://github.com/meamy/synthewareQ/tree/master/qasm) directory.
+To give an overview of some of the features of the staq compiler (and library), consider the below QASM circuit, found in the [qasm/](https://github.com/softwareQinc/staq/tree/master/qasm) directory.
 
 ```console
 foo@bar:$ cat showcase.qasm
@@ -17,10 +17,10 @@ tof4 a[0],a[1],a[2],a[3],a[4];
 tof4 a[0],a[1],a[2],a[3],a[5];
 ```
 
-This circuit uses a [syntax extension](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions) of openQASM to allow importing Verilog files as quantum oracles. To perform most operations on the above circuit, we first need to compile or _synthesize_ the `tof4` gate, which we can add as a compiler pass via the command line option `--synthesize` or just `-S`.
+This circuit uses a [syntax extension](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions) of openQASM to allow importing Verilog files as quantum oracles. To perform most operations on the above circuit, we first need to compile or _synthesize_ the `tof4` gate, which we can add as a compiler pass via the command line option `--synthesize` or just `-S`.
 
 ```console
-foo@bar:$ ./synthewareQ --synthesize showcase.qasm
+foo@bar:$ ./staq --synthesize showcase.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -103,7 +103,7 @@ tof4 a[0],a[1],a[2],a[3],a[5];
 Rather than print out the entire circuit back in QASM format, it is frequently useful to just get a list of gate and depth counts of the circuit. This can be done by specifying the `--format` or `-f` flag with the argument `resources`.
 
 ```console
-foo@bar:$ ./synthewareQ -S --format resources showcase.qasm
+foo@bar:$ ./staq -S --format resources showcase.qasm
 Resource estimates for showcase.qasm:
   h: 20
   depth: 88
@@ -114,10 +114,10 @@ Resource estimates for showcase.qasm:
 ```
 ### Optimization
 
-With the oracle synthesized, we can begin adding passes to _optimize_ the quantum circuit. In particular, synthewareQ offers an implementation of _phase folding_ ([M. Amy, _Formal Methods in Quantum Circuit Design_](https://uwspace.uwaterloo.ca/handle/10012/14480), [F. Zhang, J. Chen, _Optimizing T gates in Clifford+T circuit as π/4 rotations around Paulis_](https://arxiv.org/abs/1903.12456)) via the `--rotation-fold` or `-r` flag.
+With the oracle synthesized, we can begin adding passes to _optimize_ the quantum circuit. In particular, staq offers an implementation of _phase folding_ ([M. Amy, _Formal Methods in Quantum Circuit Design_](https://uwspace.uwaterloo.ca/handle/10012/14480), [F. Zhang, J. Chen, _Optimizing T gates in Clifford+T circuit as π/4 rotations around Paulis_](https://arxiv.org/abs/1903.12456)) via the `--rotation-fold` or `-r` flag.
 
 ```console
-foo@bar:$ ./synthewareQ -S --rotation-fold -f resources showcase.qasm
+foo@bar:$ ./staq -S --rotation-fold -f resources showcase.qasm
 Resource estimates for showcase.qasm:
   cx: 52
   ancillas: 2
@@ -131,7 +131,7 @@ Resource estimates for showcase.qasm:
 From the resource counts it can be seen that the rotation folding optimization has reduced the number of `t` gates by 8. However, to get a better sense of what's happening it's helpful to look at the full circuit.
 
 ```console
-foo@bar:$ ./synthewareQ -S -r showcase.qasm
+foo@bar:$ ./staq -S -r showcase.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -206,10 +206,10 @@ tof4 a[0],a[1],a[2],a[3],a[4];
 tof4 a[0],a[1],a[2],a[3],a[5];
 ```
 
-The compiler has optimized the implementation of `tof4` itself, removing 4 `t` gates, but it's missed other gate cancellations between the two instances of `tof4` in the circuit body -- such optimizations are _interprocedural_ or _whole-program_ optimizations. To apply optimizations across the whole program with synthewareQ, the can be _inlined_ first via the `--inline` or `-i` flag. In this case, inlining *before* applying the rotation folding optimization removes another 10 `t` gates.
+The compiler has optimized the implementation of `tof4` itself, removing 4 `t` gates, but it's missed other gate cancellations between the two instances of `tof4` in the circuit body -- such optimizations are _interprocedural_ or _whole-program_ optimizations. To apply optimizations across the whole program with staq, the can be _inlined_ first via the `--inline` or `-i` flag. In this case, inlining *before* applying the rotation folding optimization removes another 10 `t` gates.
 
 ```console
-foo@bar:$ ./synthewareQ -S --inline -r -f resources showcase.qasm
+foo@bar:$ ./staq -S --inline -r -f resources showcase.qasm
 Resource estimates for showcase.qasm:
   depth: 85
   h: 20
@@ -222,7 +222,7 @@ Resource estimates for showcase.qasm:
 Rotation folding can often result in adjacent gates which are inverse, and can then be cancelled. To catch these additional optimizations activated by rotation folding, it is often useful to add a gate cancellation pass via the flag `--simplify` or `-s`. In this case, two `h` and `cx` each can be removed.
 
 ```console
-foo@bar:$ ./synthewareQ -S -i -r --simplify -f resources showcase.qasm
+foo@bar:$ ./staq -S -i -r --simplify -f resources showcase.qasm
 Resource estimates for showcase.qasm:
   depth: 83
   h: 18
@@ -238,7 +238,7 @@ This common inline, rotation-fold, simplify sequence can be applied simply with 
 <p>
 
 ```console
-foo@bar:$ ./synthewareQ -S -O2 showcase.qasm
+foo@bar:$ ./staq -S -O2 showcase.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -373,7 +373,7 @@ h anc[0];
 While in some cases it may be desirable to optimize a circuit and return it for use in other contexts, one may also want to _map_ the circuit to a particular physical device with constraints on which qubits can be coupled -- in particular, between which qubits a `CX` gate may be applied. QASM circuits can be mapped to a physical device via the `--map-to-device` or `-m` flag.
 
 ```console
-foo@bar:$ ./synthewareQ -S -O2 --map-to-device -f resources showcase.qasm
+foo@bar:$ ./staq -S -O2 --map-to-device -f resources showcase.qasm
 Resource estimates for showcase.qasm:
   U(0,0,-1.5708): 3
   U(0,0,1.5708): 5
@@ -388,7 +388,7 @@ Resource estimates for showcase.qasm:
 To map to a physical device, all gates are inlined to the primitive QASM gates `CX` and `U`. In this case, the number of `CX` gates has not been increased by the mapping as the default device is fully-connected. On the other hand, when switching to a square 9-qubit lattice (via the option `--device square9` or `-d square9`), the number of `CX` gates increases dramatically.
 
 ```console
-foo@bar:$ ./synthewareQ -S -O2 -m --device square9 -f resources showcase.qasm
+foo@bar:$ ./staq -S -O2 -m --device square9 -f resources showcase.qasm
 Resource estimates for showcase.qasm:
   U(0,0,-1.5708): 3
   U(0,0,1.5708): 5
@@ -400,10 +400,10 @@ Resource estimates for showcase.qasm:
   U(0,0,-0.785398): 21
 ```
 
-To decrease the `CX` counts, the synthewareQ compiler offers a variety of algorithms for generating both and initial mapping from logical to physical qubits (`--layout`,`-l`), and for mapping the remaining decoupled `CX` gates (`--mapping-alg`,`-M`). In this case the `bestfit` and `steiner` algorithms give the best `CX` count:
+To decrease the `CX` counts, the staq compiler offers a variety of algorithms for generating both and initial mapping from logical to physical qubits (`--layout`,`-l`), and for mapping the remaining decoupled `CX` gates (`--mapping-alg`,`-M`). In this case the `bestfit` and `steiner` algorithms give the best `CX` count:
 
 ```console
-foo@bar:$ ./synthewareQ -S -O2 -m -d square9 -l bestfit -M steiner -f resources showcase.qasm
+foo@bar:$ ./staq -S -O2 -m -d square9 -l bestfit -M steiner -f resources showcase.qasm
 Resource estimates for showcase.qasm:
   U(0,0,-1.5708): 3
   U(0,0,1.5708): 5
@@ -420,7 +420,7 @@ Typically it is best to try a compilation task with a few choices of algorithms 
 <p>
 
 ```console
-foo@bar:$ ./synthewareQ -S -O2 -m -d square9 -l bestfit -M steiner showcase.qasm
+foo@bar:$ ./staq -S -O2 -m -d square9 -l bestfit -M steiner showcase.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -610,13 +610,13 @@ U(pi/2,0,pi) q[1];
 
 ### Output
 
-By default `synthewareQ` outputs QASM code to standard output. However, circuits can also be translated to [Quil](https://en.wikipedia.org/wiki/Quil_(instruction_set_architecture)), [ProjectQ](https://projectq.ch/), [Q#](https://en.wikipedia.org/wiki/Q_Sharp) or [Cirq](https://github.com/quantumlib/Cirq) format with the `-f` option, and further optionally written to a file by specifying `--output` or `-o`, followed by a filename. The code block below shows the resulting circuit compiled for the 8 qubit Rigetti Agave device, and output in Quil format
+By default `staq` outputs QASM code to standard output. However, circuits can also be translated to [Quil](https://en.wikipedia.org/wiki/Quil_(instruction_set_architecture)), [ProjectQ](https://projectq.ch/), [Q#](https://en.wikipedia.org/wiki/Q_Sharp) or [Cirq](https://github.com/quantumlib/Cirq) format with the `-f` option, and further optionally written to a file by specifying `--output` or `-o`, followed by a filename. The code block below shows the resulting circuit compiled for the 8 qubit Rigetti Agave device, and output in Quil format
 
 <details><summary>Click to expand</summary>
 <p>
 
 ```console
-foo@bar:$ ./synthewareQ -S -O2 -m -d rigetti8 -l eager -M steiner -f quil showcase.qasm
+foo@bar:$ ./staq -S -O2 -m -d rigetti8 -l eager -M steiner -f quil showcase.qasm
 DEFGATE X:
     0, 1
     1, 0
@@ -839,7 +839,7 @@ U(pi/2, 0, pi) 4
 # Usage
 Usage:
 ```
-./synthewareQ [PASSES/OPTIONS] FILE.qasm
+./staq [PASSES/OPTIONS] FILE.qasm
 ```
 
 ## Passes
@@ -869,4 +869,4 @@ The remaining options control output formats and options for the various transfo
 | `-l,--layout (linear⎮eager⎮bestfit)` | The algorithm used to generate the initial layout. Default=`linear` |
 | `-M,--mapping-alg (swap⎮steiner)` | The algorithm used to map `CX` gates to a device. Default=`swap` |
 
-For more information on the various functions of the compiler, as well as more fine-grain control over passes and transformations, see [the synthewareQ tool suite](https://github.com/meamy/synthewareQ/wiki/The-synthewareQ-tool-suite).
+For more information on the various functions of the compiler, as well as more fine-grain control over passes and transformations, see [the staq tool suite](https://github.com/softwareQinc/staq/wiki/The-staq-tool-suite).

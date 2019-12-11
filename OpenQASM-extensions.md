@@ -1,8 +1,8 @@
-SynthewareQ supports a number of extensions to the basic openQASM syntax. This page documents those extensions and  provides examples of their usage.
+staq supports a number of extensions to the basic openQASM syntax. This page documents those extensions and  provides examples of their usage.
 
 ### Local ancillas
 
-In addition to the global declaration of qubit registers in vanilla openQASM, synthewareQ supports defining _local_ qubit registers within gate declarations, for use as _ancillas_. Local ancillas can be either 0-initialized, or _dirty_ -- in some indeterminate state -- and in both cases are assumed (but not gauranteed) by the compiler to be returned to their initial state at the end of the gate.
+In addition to the global declaration of qubit registers in vanilla openQASM, staq supports defining _local_ qubit registers within gate declarations, for use as _ancillas_. Local ancillas can be either 0-initialized, or _dirty_ -- in some indeterminate state -- and in both cases are assumed (but not gauranteed) by the compiler to be returned to their initial state at the end of the gate.
 
 To declare a local ancilla register, the keyword `ancilla` is used, e.g.
   ```
@@ -16,7 +16,7 @@ By default ancilla registers are assumed to be 0-initialized. To allocate a dirt
   dirty ancilla anc[4];
   ```
 
-**Ancilla management** The synthewareQ library provides tools for automatic management of ancillas during compilation. In particular, the inlining stage of compilation scans through the gate declarations and allocates a single global register the size of the maximum number of local ancillas in use at any point in the circuit. For instance, the following code
+**Ancilla management** The staq library provides tools for automatic management of ancillas during compilation. In particular, the inlining stage of compilation scans through the gate declarations and allocates a single global register the size of the maximum number of local ancillas in use at any point in the circuit. For instance, the following code
   ```
   OPENQASM 2.0;
   include "qelib1.inc";

@@ -1,13 +1,13 @@
-Along with a monolithic command line tool for performing passes on QASM code, the build targets of synthewareQ also includes a suite of individual, light-weight command line tools which can be chained together using unix-style _piping_ to perform a range of compilation tasks. This page details the included tools and their usage.
+Along with a monolithic command line tool for performing passes on QASM code, the build targets of staq also includes a suite of individual, light-weight command line tools which can be chained together using unix-style _piping_ to perform a range of compilation tasks. This page details the included tools and their usage.
 
 # Overview
-The basic workflow with the synthewareQ tool suite is via I/O redirection:
+The basic workflow with the staq tool suite is via I/O redirection:
 ```
 cat circuit.qasm | tool1 | tool2 > circuit_out.qasm
 ```
-Each tool accepts openQASM (with [extensions](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions)) source code via standard input and outputs openQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output, as well as the resource estimator.
+Each tool accepts openQASM (with [extensions](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions)) source code via standard input and outputs openQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output, as well as the resource estimator.
 
-The tool suite is most useful for composing synthewareQ circuit transformations with external openQASM-based tools in simple shell scripts. Using the tool suite also allows developers to pick-and-choose the particular transformations needed, and by extension the parts of the library to be compiled.
+The tool suite is most useful for composing staq circuit transformations with external openQASM-based tools in simple shell scripts. Using the tool suite also allows developers to pick-and-choose the particular transformations needed, and by extension the parts of the library to be compiled.
 
 # List of tools
 * [Desugarer](#desugaring)
@@ -67,7 +67,7 @@ Usage:
 | --- | --- |
 | `--clear-decls` | Setting this flag will cause the inliner to remove the inlined gate declarations in the source |
 | `--inline-stdlib` | Setting this flag will inline *all* gate declarations, including those in qelib1.inc |
-| `--ancilla-name STRING` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | This option sets the name of the ancilla register to hold all [local ancillas](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#local-ancillas) |
+| `--ancilla-name STRING` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | This option sets the name of the ancilla register to hold all [local ancillas](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions/#local-ancillas) |
 
 ***
 
@@ -103,7 +103,7 @@ cx q[0],q[1];
 ```
 
 ## Oracle synthesis
-Synthesizes [oracles](https://github.com/meamy/synthewareQ/wiki/OpenQASM-extensions/#oracle-declarations) declared by verilog files. If successful, all oracle declarations in the input file are replaced with regular gate declarations.
+Synthesizes [oracles](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions/#oracle-declarations) declared by verilog files. If successful, all oracle declarations in the input file are replaced with regular gate declarations.
 
 ***
 
@@ -260,7 +260,7 @@ The mapper rewrites the input circuit to fit the constraints of a particular phy
 Given a particular device, the mapper generates an initial _layout_ of the circuit onto the physical hardware by selecting which physical qubit each logical qubit is mapped to. Then the circuit is rewritten so that all `CX` gates are between coupled qubits (with the correct direction).
 
 > Note: The mapper also fully inlines circuits to the builtin `U`, `CX` gate set
-> Hint: At present, devices are hard-coded into the executable. New devices can be added by creating [`mapping::device`](https://github.com/meamy/synthewareQ/master/include/mapping/device.hpp) objects and recompiling
+> Hint: At present, devices are hard-coded into the executable. New devices can be added by creating [`mapping::device`](https://github.com/softwareQinc/staq/master/include/mapping/device.hpp) objects and recompiling
 
 ***
 
@@ -356,7 +356,7 @@ Resources used:
 
 ## Compilation
 
-The synthewareQ library includes a number of compilers or _transpilers_ for translating openQASM to other common circuit description languages. The compilers are designed to keep the original structure of the QASM source as much as possible, using comparable idioms in the target language -- e.g., the ProjectQ transpiler translates gate declarations into ProjectQ gate classes rather than simple Python functions. Additionally, when possible built in gates are used to implement gates from qelib1.inc, rather than by the qelib1.inc gate decompositions. 
+The staq library includes a number of compilers or _transpilers_ for translating openQASM to other common circuit description languages. The compilers are designed to keep the original structure of the QASM source as much as possible, using comparable idioms in the target language -- e.g., the ProjectQ transpiler translates gate declarations into ProjectQ gate classes rather than simple Python functions. Additionally, when possible built in gates are used to implement gates from qelib1.inc, rather than by the qelib1.inc gate decompositions. 
 
 Individual compilers are described in more detail below.
 
