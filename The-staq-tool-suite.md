@@ -260,7 +260,7 @@ The mapper rewrites the input circuit to fit the constraints of a particular phy
 Given a particular device, the mapper generates an initial _layout_ of the circuit onto the physical hardware by selecting which physical qubit each logical qubit is mapped to. Then the circuit is rewritten so that all `CX` gates are between coupled qubits (with the correct direction).
 
 > Note: The mapper also fully inlines circuits to the builtin `U`, `CX` gate set
-> Hint: At present, devices are hard-coded into the executable. New devices can be added by creating [`mapping::device`](https://github.com/softwareQinc/staq/blob/master/include/mapping/device.hpp) objects and recompiling
+> Hint: At present, devices are hard-coded into the executable. New devices can be added by creating [`mapping::Device`](https://github.com/softwareQinc/staq/blob/master/include/mapping/device.hpp) objects and recompiling
 
 ***
 
