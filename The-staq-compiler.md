@@ -851,10 +851,12 @@ Passes are individual compiler transformations on the circuit. A pass may be app
 | `-i,--inline` | Inline all gate applications |
 | `-S,--synthesize` | Synthesize oracles into regular gates |
 | `-r,--rotation-fold` | Perform a rotation-folding optimization |
+| `-c,--cnot-resynth` | Apply a CNOT optimization pass |
 | `-s,--simplify` | Perform a gate cancellation optimization |
 | `-m,--map-to-device` | Map the circuit onto a physical device |
 | `-O1` | Light optimization pass. Equivalent to `-r -s` |
 | `-O2` | Heavy optimization pass. Equivalent to `-i -s -r -s` |
+| `-O3` | Non-monotonic optimization pass |
 
 ## Options
 
@@ -862,11 +864,12 @@ The remaining options control output formats and options for the various transfo
 
 | Option | Description |
 | --- | --- |
-| `--no-expand-registers` | Disables expansion of gates applied to registers rather than qubits |
-| `-o,--output FILE` | Specify a file to write to. Otherwise output will be given on standard out |
-| `-f,--format (qasm⎮quil⎮projectq⎮qsharp⎮cirq⎮resources)` | The format to output the circuit in. Resources gives a listing of the resources used in the circuit. Default=`qasm` |
-| `-d,--device (rigetti8⎮square9⎮fullycon9)` | The device to map to. Default=`fullycon9` |
-| `-l,--layout (linear⎮eager⎮bestfit)` | The algorithm used to generate the initial layout. Default=`linear` |
-| `-M,--mapping-alg (swap⎮steiner)` | The algorithm used to map `CX` gates to a device. Default=`swap` |
+| `-o,--output FILE` | Specify a file to write to. Otherwise output will be given on standard out. |
+| `-f,--format (qasm⎮quil⎮projectq⎮qsharp⎮cirq⎮resources)` | The format to output the circuit in. Resources gives a listing of the resources used in the circuit. Default=`qasm`. |
+| `-d,--device (tokyo⎮agave⎮aspen4⎮singapore⎮square⎮fullycon)` | The device to map to. Default=`tokyo`. |
+| `-l,--layout (linear⎮eager⎮bestfit)` | The algorithm used to generate the initial layout. Default=`bestfit`. |
+| `-M,--mapping-alg (swap⎮steiner)` | The algorithm used to map `CX` gates to a device. Default=`steiner`. |
+| `--disable_layout_optimization` | Disables an expensive layout optimization pass when using the steiner mapper. |
+| `--no-expand-registers` | Disables expanding gates applied to registers rather than qubits. |
 
 For more information on the various functions of the compiler, as well as more fine-grain control over passes and transformations, see [the staq tool suite](https://github.com/softwareQinc/staq/wiki/The-staq-tool-suite).
