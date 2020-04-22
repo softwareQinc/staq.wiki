@@ -36,6 +36,7 @@ Usage:
 ***
 
 Example:
+
 ```console
 foo@bar$ cat desugar_example.qasm
 OPENQASM 2.0;
@@ -72,6 +73,7 @@ Usage:
 ***
 
 Example:
+
 ```console
 foo@bar$ cat inline_example.qasm
 OPENQASM 2.0;
@@ -115,6 +117,7 @@ Usage:
 ***
 
 Example:
+
 ```console
 foo@bar$ cat or.v
 module top ( a, b, c );
@@ -163,6 +166,7 @@ Usage:
 ```
 ./simplifier [OPTIONS] < FILE.qasm
 ```
+
 | Option | Description |
 | --- | --- |
 | `--no-fixpoint` | Prevents the simplifier from iterating until changes are no longer made |
@@ -170,6 +174,7 @@ Usage:
 ***
 
 Example:
+
 ```console
 foo@bar$ cat simplification_example.qasm
 OPENQASM 2.0;
@@ -205,6 +210,7 @@ Usage:
 ```
 ./rotation_optimizer [OPTIONS] < FILE.qasm
 ```
+
 | Option | Description |
 | --- | --- |
 | `--no-phase-correction` &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; | Disables the phase correction for the global phase added in some cases by the algorithm |
@@ -212,6 +218,7 @@ Usage:
 ***
 
 Example:
+
 ```console
 foo@bar$ cat rotation_example.qasm
 OPENQASM 2.0;
@@ -268,15 +275,17 @@ Usage:
 ```
 ./mapper [OPTIONS] < FILE.qasm
 ```
+
 | Option | Description |
 | --- | --- |
-| `-d (square9⎮fullycon9⎮rigetti8)` &nbsp; &nbsp;  | Device to map the circuit onto (default=fullycon9) |
-| `-l (linear⎮eager⎮bestfit)` | Algorithm used to generate an initial layout (default=linear) |
-| `-m (swap⎮steiner)` | Algorithm used to perform `CX` mapping (default=swap) |
+| `-d,--device (tokyo⎮agave⎮aspen4⎮singapore⎮square⎮fullycon)`  | Device to map the circuit onto (default=`tokyo`) |
+| `-l (linear⎮eager⎮bestfit)` | Algorithm used to generate an initial layout (default=`linear`) |
+| `-m (swap⎮steiner)` | Algorithm used to perform `CX` mapping (default=`swap`) |
 
 ***
 
 Example:
+
 ```console
 foo@bar$ cat mapping_example.qasm
 OPENQASM 2.0;
@@ -320,6 +329,7 @@ Usage:
 ```
 ./resource_estimator [OPTIONS] < FILE.qasm
 ```
+
 | Option | Description |
 | --- | --- |
 | `--box-gates` | Counts all gate applications as atomic. That is, does not count the resources associated with the decomposition of a gate |
