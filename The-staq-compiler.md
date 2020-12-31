@@ -2,7 +2,7 @@ All of the main functionality of the staq library is packaged up in a command li
 
 # Overview
 
-To give an overview of some of the features of the staq compiler (and library), consider the below QASM circuit, found in the [qasm/](https://github.com/softwareQinc/staq/tree/master/qasm) directory.
+To give an overview of some of the features of the staq compiler (and library), consider the below QASM circuit, found in the [qasm/](https://github.com/softwareQinc/staq/tree/main/qasm) directory.
 
 ```console
 foo@bar:$ cat showcase.qasm
