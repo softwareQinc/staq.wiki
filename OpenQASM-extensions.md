@@ -4,7 +4,7 @@ staq supports a number of extensions to the basic openQASM syntax. This page doc
 
 In addition to the global declaration of qubit registers in vanilla openQASM, staq supports defining _local_ qubit registers within gate declarations, for use as _ancillas_. Local ancillas can be either 0-initialized, or _dirty_ -- in some indeterminate state -- and in both cases are assumed (but not gauranteed) by the compiler to be returned to their initial state at the end of the gate.
 
-To declare a local ancilla register, the keyword `ancilla` is used, e.g.
+To declare a local ancilla register, the keyword `ancilla` is used, e.g.,
   ```
   gate foo a,b,... {
     ...

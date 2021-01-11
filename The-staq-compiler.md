@@ -232,7 +232,7 @@ Resource estimates for showcase.qasm:
   t: 42
 ```
 
-This common inline, rotation-fold, simplify sequence can be applied simply with the `-O2` optimization flag, while `-O1` applies the comparable intraprocedural (i.e. not inlined) optimization. The resulting circuit compiled with `-O2` can be viewed below.
+This common inline, rotation-fold, simplify sequence can be applied simply with the `-O2` optimization flag, while `-O1` applies the comparable intraprocedural (i.e., not inlined) optimization. The resulting circuit compiled with `-O2` can be viewed below.
 
 <details><summary>Click to expand</summary>
 <p>

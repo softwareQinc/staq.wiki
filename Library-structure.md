@@ -24,7 +24,7 @@ This page provides an overview of the staq library and the overall directory str
 | &nbsp;&nbsp;&nbsp;&nbsp;`.../channel.hpp` | Tools for working with Clifford gates in the [channel representation](https://arxiv.org/abs/1308.4134) -- that is, Clifford gates represented as permutations of the Pauli group and arbitrary Pauli-axis rotations as sums of Paulis |
 | [`include/mapping`](#mapping) | Classes & algorithms for mapping to physical/constrained hardware |
 | `include/optimization` | Optimizations on QASM ASTs |
-| &nbsp;&nbsp;&nbsp;&nbsp;`.../rotation_folding.hpp` | An optimization to merge or cancel non-Clifford rotation gates (e.g. `t`, `tdg`, `rx`, ...) when possible |
+| &nbsp;&nbsp;&nbsp;&nbsp;`.../rotation_folding.hpp` | An optimization to merge or cancel non-Clifford rotation gates (e.g., `t`, `tdg`, `rx`, ...) when possible |
 | &nbsp;&nbsp;&nbsp;&nbsp;`.../simplify.hpp` | A basic adjacent gate cancellation optimization |
 | `include/output` | Transpilers from QASM into other languages |
 | `include/parser` | Holds the openQASM parser |

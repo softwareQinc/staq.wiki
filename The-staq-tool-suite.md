@@ -321,7 +321,7 @@ cx q[2],q[1];
 
 ## Resource estimation
 
-The resource estimator takes a QASM circuit and prints out circuit statistics, notably the number of bits/qubits, the number of each type of gate and the circuit depth. By default, all gates declared in qelib1.inc are considered atomic and are not decomposed into lower-level gates (i.e. `U` and `CX`) to assess gate counts.
+The resource estimator takes a QASM circuit and prints out circuit statistics, notably the number of bits/qubits, the number of each type of gate and the circuit depth. By default, all gates declared in qelib1.inc are considered atomic and are not decomposed into lower-level gates (i.e., `U` and `CX`) to assess gate counts.
 
 ***
 
