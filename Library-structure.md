@@ -9,7 +9,7 @@ This page provides an overview of the staq library and the overall directory str
 | `qasm` | Example openQASM source files |
 | [`staq`](https://github.com/softwareQinc/staq/wiki/The-staq-compiler) | The main staq compiler |
 | [`tools`](https://github.com/softwareQinc/staq/wiki/The-staq-tool-suite) | Holds the staq tool suite |
-| `unit_tests` | Unit tests for the staq library |
+| `unit_tests` | Unit testing via [Google Test/Mock](https://github.com/google/googletest) (source included) |
 
 ## Source
 
@@ -65,7 +65,6 @@ This page provides an overview of the staq library and the overall directory str
 | `ez` | EPFL dependency |
 | [`fmt`](https://github.com/fmtlib/fmt) | Output formatting. EPFL dependency |
 | [`glucose`](https://www.labri.fr/perso/lsimon/glucose/) | SAT solver. EPFL dependency |
-| [`googletest`](https://github.com/google/googletest) | GTest unit testing library |
 | [`kitty`](https://github.com/msoeken/kitty) | EPFL truth table library  |
 | [`lorina`](https://github.com/hriener/lorina) | EPFL library for parsing of classical logic formats |
 | [`mockturtle`](https://github.com/lsils/mockturtle) | EPFL library for logic network representation  |
