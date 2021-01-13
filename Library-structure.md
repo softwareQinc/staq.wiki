@@ -5,7 +5,7 @@ This page provides an overview of the staq library and the overall directory str
 | Directory | Description |
 | --- | --- |
 | [`include`](#source) | The main source code directory |
-| [`libs`](#included-libs) | External header libraries |
+| [`libs`](#included-libs) | External libraries |
 | `qasm` | Example openQASM source files |
 | [`staq`](https://github.com/softwareQinc/staq/wiki/The-staq-compiler) | The main staq compiler |
 | [`tools`](https://github.com/softwareQinc/staq/wiki/The-staq-tool-suite) | Holds the staq tool suite |
