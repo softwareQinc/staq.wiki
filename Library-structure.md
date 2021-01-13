@@ -62,7 +62,7 @@ This page provides an overview of the staq library and the overall directory str
 | [`CLI`](https://github.com/CLIUtils/CLI11) | Parsing command line options. EPFL dependency |
 | [`caterpillar`](https://github.com/gmeuli/caterpillar) | EPFL library for quantum circuit synthesis |
 | [`easy`](https://github.com/hriener/easy) | EPFL library for ESOP manipulation |
-| `ez` | EPFL dependency |
+| [`ez`](https://github.com/elliotgoodrich/EZInterval) | EPFL dependency |
 | [`fmt`](https://github.com/fmtlib/fmt) | Output formatting. EPFL dependency |
 | [`glucose`](https://www.labri.fr/perso/lsimon/glucose/) | SAT solver. EPFL dependency |
 | [`kitty`](https://github.com/msoeken/kitty) | EPFL truth table library  |
