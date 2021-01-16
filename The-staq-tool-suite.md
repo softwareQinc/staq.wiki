@@ -944,7 +944,7 @@ if __name__ == "__main__":
 
 ### Q#
 
-[Q#](https://en.wikipedia.org/wiki/Q_Sharp) is a quantum programming language developed by [Microsoft](https://www.microsoft.com). The [QDK](https://www.microsoft.com/en-ca/quantum/development-kit) can be used to compile and simulate Q# code using the .NET runtime. Compiled circuits can be directly imported into Q# projects and accessed via the default namespace `Quantum.SynthewareQ`.
+[Q#](https://en.wikipedia.org/wiki/Q_Sharp) is a quantum programming language developed by [Microsoft](https://www.microsoft.com). The [QDK](https://www.microsoft.com/en-ca/quantum/development-kit) can be used to compile and simulate Q# code using the .NET runtime. Compiled circuits can be directly imported into Q# projects and accessed via the default namespace `Quantum.staq`.
 
 ***
 
@@ -984,7 +984,7 @@ if(c0==1) z anc[1];
 if(c1==1) x anc[1];
 
 foo@bar$ ./qsharp_compiler < teleport.qasm
-namespace Quantum.SynthewareQ {
+namespace Quantum.staq {
     open Microsoft.Quantum.Intrinsic;
     open Microsoft.Quantum.Convert;
     open Microsoft.Quantum.Canon;

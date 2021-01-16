@@ -64,7 +64,7 @@ inlines to
 
 ### Oracle declarations
 
-SynthewareQ supports a new type of gate declaration in openQASM circuits for classical oracles defined in [Verilog](https://en.wikipedia.org/wiki/Verilog). Doing so lets the compiler know that the declared gate is a permutation of computational basis states, which can open up some optimizations or simulation methods, and moreover gives the developer the option to have the compiler **synthesize** an equivalent quantum circuit for them.
+staq supports a new type of gate declaration in openQASM circuits for classical oracles defined in [Verilog](https://en.wikipedia.org/wiki/Verilog). Doing so lets the compiler know that the declared gate is a permutation of computational basis states, which can open up some optimizations or simulation methods, and moreover gives the developer the option to have the compiler **synthesize** an equivalent quantum circuit for them.
 
 To declare an oracle, use the keyword ```oracle``` followed by the game identifier and list of inputs:
   ```
@@ -106,7 +106,7 @@ Synthesizing `OR` with default settings results in the following gate declaratio
 
 > Hint: the compiler looks for Verilog files in the directory it was called from. If synthesis of an oracle fails, check that the `.v` file is in the current working directory.
 
-SynthewareQ uses the [EPFL logic synthesis library](https://github.com/lsils/lstools-showcase) to provide support for synthesis of Verilog files, and generally any **combinational** Verilog circuits should be supported. More information on Verilog syntax can be found elsewhere, though small example showing the use of _wires_ is given below.
+staq uses the [EPFL logic synthesis library](https://github.com/lsils/lstools-showcase) to provide support for synthesis of Verilog files, and generally any **combinational** Verilog circuits should be supported. More information on Verilog syntax can be found elsewhere, though small example showing the use of _wires_ is given below.
   ```
   // and_4.v
   module top ( a, b, c, d, e );
