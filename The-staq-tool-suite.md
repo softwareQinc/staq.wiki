@@ -31,7 +31,7 @@ The tool suite is most useful for composing staq circuit transformations with ex
 
 Usage:
 ```
-./desugarer < FILE.qasm
+staq_desugarer < FILE.qasm
 ```
 ***
 
@@ -45,7 +45,7 @@ qreg a[2];
 qreg b[2];
 CX a,b;
 
-foo@bar$ ./desugar < desugar_example.qasm
+foo@bar$ staq_desugar < desugar_example.qasm
 OPENQASM 2.0;
 
 qreg a[2];
@@ -61,7 +61,7 @@ Inlines the openQASM source code. By default only non-standard gate declarations
 
 Usage:
 ```
-./inliner [OPTIONS] < FILE.qasm
+staq_inliner [OPTIONS] < FILE.qasm
 ```
 
 | Option | Description |
@@ -89,7 +89,7 @@ qreg q[2];
 swap q[0],q[1];
 
 
-foo@bar$ ./inline < inline_example.qasm
+foo@bar$ staq_inliner < inline_example.qasm
 include "qelib1.inc";
 
 gate swap x,y {
@@ -111,7 +111,7 @@ Synthesizes [oracles](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensi
 
 Usage:
 ```
-./oracle_synthesizer < FILE.qasm
+staq_oracle_synthesizer < FILE.qasm
 ```
 
 ***
@@ -132,7 +132,7 @@ include "qelib1.inc";
 
 oracle OR x,y,z { "or.v" }
 
-foo@bar$ ./oracle_synthesizer < oracle_example.qasm
+foo@bar$ staq_oracle_synthesizer < oracle_example.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -164,7 +164,7 @@ Applies basic circuit simplifications. In particular, the simplifier cancels adj
 
 Usage:
 ```
-./simplifier [OPTIONS] < FILE.qasm
+staq_simplifier [OPTIONS] < FILE.qasm
 ```
 
 | Option | Description |
@@ -189,7 +189,7 @@ cx q[0],q[1];
 barrier q[1];
 cx q[0],q[1];
 
-foo@bar$ ./simplifier < simplification_example.qasm
+foo@bar$ staq_simplifier < simplification_example.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -208,7 +208,7 @@ Applies an optimization to reduce the number of small-angle rotation gates in al
 
 Usage:
 ```
-./rotation_optimizer [OPTIONS] < FILE.qasm
+staq_rotation_optimizer [OPTIONS] < FILE.qasm
 ```
 
 | Option | Description |
@@ -239,7 +239,7 @@ x q[2];
 t q[2];
 x q[2];
 
-foo@bar$ ./rotation_optimizer < rotation_example.qasm
+foo@bar$ staq_rotation_optimizer < rotation_example.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -274,7 +274,7 @@ Given a particular device, the mapper generates an initial _layout_ of the circu
 
 Usage:
 ```
-./mapper [OPTIONS] < FILE.qasm
+staq_mapper [OPTIONS] < FILE.qasm
 ```
 
 | Option | Description |
@@ -301,7 +301,7 @@ cx x[2],y[2];
 cx x[3],y[3];
 cx x[4],y[0];
 
-foo@bar$ ./mapper -d square9 -l eager -m swap < mapper_example.qasm
+foo@bar$ staq_mapper -d square9 -l eager -m swap < mapper_example.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
@@ -328,7 +328,7 @@ The resource estimator takes a QASM circuit and prints out circuit statistics, n
 
 Usage:
 ```
-./resource_estimator [OPTIONS] < FILE.qasm
+staq_resource_estimator [OPTIONS] < FILE.qasm
 ```
 
 | Option | Description |
@@ -356,7 +356,7 @@ t q[0];
 tdg q[2];
 foo q[0],q[1],q[2];
 
-foo@bar$ ./resource_estimator < resource_example.qasm
+foo@bar$ staq_resource_estimator < resource_example.qasm
 Resources used:
   cx: 1
   depth: 3
@@ -379,7 +379,7 @@ Individual compilers are described in more detail below.
 
 Usage:
 ```
-./quil_compiler < FILE.qasm
+staq_quil < FILE.qasm
 ```
 
 ***
@@ -412,7 +412,7 @@ measure anc[0] -> c1[0];
 if(c0==1) z anc[1];
 if(c1==1) x anc[1];
 
-foo@bar$ ./quil_compiler < teleport.qasm
+foo@bar$ staq_quil < teleport.qasm
 DEFGATE X:
     0, 1
     1, 0
@@ -577,7 +577,7 @@ LABEL @end434
 
 Usage:
 ```
-./quil_compiler < FILE.qasm
+staq_projectq < FILE.qasm
 ```
 
 ***
@@ -610,7 +610,7 @@ measure anc[0] -> c1[0];
 if(c0==1) z anc[1];
 if(c1==1) x anc[1];
 
-foo@bar$ ./projectq_compiler < teleport.qasm
+foo@bar$ staq_projectq < teleport.qasm
 from projectq import MainEngine, ops
 from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
 import numpy as np
@@ -951,7 +951,7 @@ if __name__ == "__main__":
 
 Usage:
 ```
-./quil_compiler < FILE.qasm
+staq_qsharp < FILE.qasm
 ```
 
 ***
@@ -984,7 +984,7 @@ measure anc[0] -> c1[0];
 if(c0==1) z anc[1];
 if(c1==1) x anc[1];
 
-foo@bar$ ./qsharp_compiler < teleport.qasm
+foo@bar$ staq_qsharp < teleport.qasm
 namespace Quantum.staq {
     open Microsoft.Quantum.Intrinsic;
     open Microsoft.Quantum.Convert;
@@ -1070,7 +1070,7 @@ namespace Quantum.staq {
 
 Usage:
 ```
-./quil_compiler < FILE.qasm
+staq_cirq < FILE.qasm
 ```
 
 ***
@@ -1103,7 +1103,7 @@ measure anc[0] -> c1[0];
 //if(c0==1) z anc[1];
 //if(c1==1) x anc[1];
 
-foo@bar$ ./cirq_compiler < teleport.qasm
+foo@bar$ staq_cirq < teleport.qasm
 import cirq
 import numpy as np
 from cmath import pi,exp,sin,cos,tan,log as ln,sqrt
