@@ -5,9 +5,9 @@ The basic workflow with the staq tool suite is via I/O redirection:
 ```
 cat circuit.qasm | tool1 | tool2 > circuit_out.qasm
 ```
-Each tool accepts openQASM (with [extensions](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions)) source code via standard input and outputs openQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output, as well as the resource estimator.
+Each tool accepts OpenQASM (with [extensions](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions)) source code via standard input and outputs OpenQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output, as well as the resource estimator.
 
-The tool suite is most useful for composing staq circuit transformations with external openQASM-based tools in simple shell scripts. Using the tool suite also allows developers to pick-and-choose the particular transformations needed, and by extension the parts of the library to be compiled.
+The tool suite is most useful for composing staq circuit transformations with external OpenQASM-based tools in simple shell scripts. Using the tool suite also allows developers to pick-and-choose the particular transformations needed, and by extension the parts of the library to be compiled.
 
 # List of tools
 * [Desugarer](#desugaring)
@@ -25,7 +25,7 @@ The tool suite is most useful for composing staq circuit transformations with ex
 # Tool descriptions & usage
 
 ## Desugaring
-[Desugars](https://en.wikipedia.org/wiki/Syntactic_sugar) the openQASM source. Typically this means expanding out gates applied to registers.
+[Desugars](https://en.wikipedia.org/wiki/Syntactic_sugar) the OpenQASM source. Typically this means expanding out gates applied to registers.
 
 ***
 
@@ -55,7 +55,7 @@ CX a[1],b[1];
 ```
 
 ## Inlining
-Inlines the openQASM source code. By default only non-standard gate declarations are inlined -- that is, declarations from qelib1.inc, including standard Pauli, Clifford, and single qubit gates, are not inlined.
+Inlines the OpenQASM source code. By default only non-standard gate declarations are inlined -- that is, declarations from qelib1.inc, including standard Pauli, Clifford, and single qubit gates, are not inlined.
 
 ***
 
@@ -367,7 +367,7 @@ Resources used:
 
 ## Compilation
 
-The staq library includes a number of compilers or _transpilers_ for translating openQASM to other common circuit description languages. The compilers are designed to keep the original structure of the QASM source as much as possible, using comparable idioms in the target language -- e.g., the ProjectQ transpiler translates gate declarations into ProjectQ gate classes rather than simple Python functions. Additionally, when possible built in gates are used to implement gates from qelib1.inc, rather than by the qelib1.inc gate decompositions. 
+The staq library includes a number of compilers or _transpilers_ for translating OpenQASM to other common circuit description languages. The compilers are designed to keep the original structure of the QASM source as much as possible, using comparable idioms in the target language -- e.g., the ProjectQ transpiler translates gate declarations into ProjectQ gate classes rather than simple Python functions. Additionally, when possible built in gates are used to implement gates from qelib1.inc, rather than by the qelib1.inc gate decompositions. 
 
 Individual compilers are described in more detail below.
 

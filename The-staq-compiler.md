@@ -1,4 +1,4 @@
-All of the main functionality of the staq library is packaged up in a command line executable, `staq`. In particular, `staq` provides support for reading in openQASM (`.qasm`) files, performing a series of transformations, and outputting either resource estimates, or the resulting circuit in several common circuit description languages. This page provides details and examples of its usage to perform circuit synthesis, optimization, resource estimation and compilation tasks.
+All of the main functionality of the staq library is packaged up in a command line executable, `staq`. In particular, `staq` provides support for reading in OpenQASM (`.qasm`) files, performing a series of transformations, and outputting either resource estimates, or the resulting circuit in several common circuit description languages. This page provides details and examples of its usage to perform circuit synthesis, optimization, resource estimation and compilation tasks.
 
 # Overview
 
@@ -17,7 +17,7 @@ tof4 a[0],a[1],a[2],a[3],a[4];
 tof4 a[0],a[1],a[2],a[3],a[5];
 ```
 
-This circuit uses a [syntax extension](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions) of openQASM to allow importing Verilog files as quantum oracles. To perform most operations on the above circuit, we first need to compile or _synthesize_ the `tof4` gate, which we can add as a compiler pass via the command line option `--synthesize` or just `-S`.
+This circuit uses a [syntax extension](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions) of OpenQASM to allow importing Verilog files as quantum oracles. To perform most operations on the above circuit, we first need to compile or _synthesize_ the `tof4` gate, which we can add as a compiler pass via the command line option `--synthesize` or just `-S`.
 
 ```console
 foo@bar:$ staq --synthesize showcase.qasm
