@@ -5,7 +5,7 @@ The basic workflow with the staq tool suite is via I/O redirection:
 ```
 cat circuit.qasm | tool1 | tool2 > circuit_out.qasm
 ```
-Each tool accepts OpenQASM (with [extensions](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions)) source code via standard input and outputs OpenQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output, as well as the resource estimator.
+Each tool accepts OpenQASM (with [extensions](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions)) source code via standard input and outputs OpenQASM on standard output. The exceptions are the _compiler_ tools, which output source code in the relevant language on standard output, as well as the resource estimator, and the device generator.
 
 The tool suite is most useful for composing staq circuit transformations with external OpenQASM-based tools in simple shell scripts. Using the tool suite also allows developers to pick-and-choose the particular transformations needed, and by extension the parts of the library to be compiled.
 
@@ -16,6 +16,7 @@ The tool suite is most useful for composing staq circuit transformations with ex
 * [Simplifier](#circuit-simplification)
 * [Rotation optimizer](#rotation-optimization)
 * [Mapper](#physical-device-mapping)
+* [Device generator](#device-generation)
 * [Resource estimator](#resource-estimation)
 * [Quil compiler](#quil)
 * [ProjectQ compiler](#projectq)
@@ -268,18 +269,17 @@ Given a particular device, the mapper generates an initial _layout_ of the circu
 
 > Note: The mapper also fully inlines circuits to the builtin `U`, `CX` gate set
 
-> Hint: At present, devices are hard-coded into the executable. New devices can be added by creating [`mapping::Device`](https://github.com/softwareQinc/staq/blob/main/include/mapping/device.hpp) objects and recompiling.
+> Hint: Device topologies are encoded in a particular JSON format. Example devices are in the [`qpus`](https://github.com/softwareQinc/staq/tree/main/qpus) folder. New devices can be created using the [device generator](#device-generation).
 
 ***
 
 Usage:
 ```
-staq_mapper [OPTIONS] < FILE.qasm
+staq_mapper [OPTIONS] DEVICE.json < FILE.qasm
 ```
 
 | Option | Description |
 | --- | --- |
-| `-d,--device (tokyo⎮agave⎮aspen4⎮singapore⎮square⎮fullycon)`  | Device to map the circuit onto (default=`tokyo`) |
 | `-l (linear⎮eager⎮bestfit)` | Algorithm used to generate an initial layout (default=`linear`) |
 | `-m (swap⎮steiner)` | Algorithm used to perform `CX` mapping (default=`swap`) |
 
@@ -301,23 +301,92 @@ cx x[2],y[2];
 cx x[3],y[3];
 cx x[4],y[0];
 
-foo@bar$ staq_mapper -d square9 -l eager -m swap < mapper_example.qasm
+foo@bar$ staq_mapper -l eager -m swap square_9q.json < mapper_example.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
 qreg q[9];
 
-cx q[0],q[1];
-cx q[2],q[3];
-cx q[4],q[5];
-cx q[6],q[7];
-cx q[8],q[3];
-cx q[3],q[8];
-cx q[8],q[3];
-cx q[3],q[2];
-cx q[2],q[3];
-cx q[3],q[2];
-cx q[2],q[1];
+CX q[0],q[1];
+CX q[2],q[5];
+CX q[3],q[4];
+CX q[6],q[7];
+CX q[8],q[5];
+CX q[5],q[8];
+CX q[8],q[5];
+CX q[5],q[2];
+CX q[2],q[5];
+CX q[5],q[2];
+CX q[2],q[1];
+```
+
+## Device Generation
+Given a device topology, the device generator creates a JSON file for it.
+
+> Hint: Example devices, with scripts used to generate them, are in the [`qpus`](https://github.com/softwareQinc/staq/tree/main/qpus) folder.
+
+***
+
+Usage:
+```
+staq_device_generator [OPTION]
+```
+
+| Option | Description |
+| --- | --- |
+| `-r INT [INT]` | Qubits are arranged in a rectangular lattice |
+| `-c INT` | Qubits are arranged in a circle |
+| `-l INT` | Qubits are arranged linearly |
+
+For an exact device specification, use the `graph` subcommand:
+```
+staq_device_generator graph [OPTIONS]
+```
+
+| Option | Description |
+| --- | --- |
+| `-n INT` | Number of qubits (required) |
+| `--name TEXT` | Device name |
+| `-f INT DOUBLE` | Specify the fidelity for a single qubit |
+| `-d INT INT` | Specify a directed qubit-qubit coupling |
+| `-D INT INT DOUBLE` | Specify a directed qubit-qubit coupling with a fidelity |
+| `-u INT INT` | Specify an undirected qubit-qubit coupling |
+| `-U INT INT DOUBLE` | Specify an undirected qubit-qubit coupling with a fidelity |
+
+***
+
+Example:
+
+```console
+foo@bar$ staq_device_generator graph -n 3 -d 0 1 -u 1 2
+{
+  "couplings": [
+    {
+      "control": 0,
+      "target": 1
+    },
+    {
+      "control": 1,
+      "target": 2
+    },
+    {
+      "control": 2,
+      "target": 1
+    }
+  ],
+  "name": "Custom device",
+  "qubits": [
+    {
+      "id": 0
+    },
+    {
+      "id": 1
+    },
+    {
+      "id": 2
+    }
+  ]
+}
 ```
 
 ## Resource estimation
