@@ -8,6 +8,7 @@ This page provides an overview of the staq library and the overall directory str
 | [`libs`](#included-libs) | External libraries |
 | `qasm` | Example openQASM source files |
 | [`qasmtools`](https://github.com/softwareQinc/qasmtools/wiki) | Library which defines QASM syntax trees and a parser |
+| `qpus` | Example device representation files |
 | [`staq`](https://github.com/softwareQinc/staq/wiki/The-staq-compiler) | The main staq compiler |
 | [`tools`](https://github.com/softwareQinc/staq/wiki/The-staq-tool-suite) | Holds the staq tool suite |
 | `unit_tests` | Unit testing via [Google Test/Mock](https://github.com/google/googletest) (source included) |
