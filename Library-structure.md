@@ -62,6 +62,7 @@ This page provides an overview of the staq library and the overall directory str
 | [`kitty`](https://github.com/msoeken/kitty) | EPFL truth table library  |
 | [`lorina`](https://github.com/hriener/lorina) | EPFL library for parsing of classical logic formats |
 | [`mockturtle`](https://github.com/lsils/mockturtle) | EPFL library for logic network representation  |
+| [`nlohmann`](https://github.com/nlohmann/json) | JSON library for C++ |
 | [`pthreadwin32`](https://sourceware.org/pthreads-win32/) | Windows pthread compatibility. Glucose dependency.  |
 | [`rang`](https://github.com/agauniyal/rang) | Terminal colours. EPFL dependency |
 | [`sparsepp`](https://github.com/greg7mdp/sparsepp) | Hash map library. EPFL dependency |
