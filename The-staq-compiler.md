@@ -105,11 +105,11 @@ Rather than print out the entire circuit back in QASM format, it is frequently u
 ```console
 foo@bar:$ staq -S --format resources showcase.qasm
 Resource estimates for showcase.qasm:
-  h: 20
-  depth: 88
-  qubits: 6
+  depth: 112
   t: 60
+  qubits: 6
   cx: 52
+  h: 20
   ancillas: 2
 ```
 ### Optimization
@@ -119,13 +119,13 @@ With the oracle synthesized, we can begin adding passes to _optimize_ the quantu
 ```console
 foo@bar:$ staq -S --rotation-fold -f resources showcase.qasm
 Resource estimates for showcase.qasm:
+  depth: 110
   cx: 52
-  ancillas: 2
-  depth: 84
-  qubits: 6
-  h: 20
   s: 2
   t: 52
+  qubits: 6
+  h: 20
+  ancillas: 2
 ```
 
 From the resource counts it can be seen that the rotation folding optimization has reduced the number of `t` gates by 8. However, to get a better sense of what's happening it's helpful to look at the full circuit.
@@ -211,12 +211,12 @@ The compiler has optimized the implementation of `tof4` itself, removing 4 `t` g
 ```console
 foo@bar:$ staq -S --inline -r -f resources showcase.qasm
 Resource estimates for showcase.qasm:
-  depth: 85
   h: 20
-  s: 8
-  qubits: 7
   cx: 52
   t: 42
+  s: 8
+  qubits: 7
+  depth: 106
 ```
 
 Rotation folding can often result in adjacent gates which are inverse, and can then be cancelled. To catch these additional optimizations activated by rotation folding, it is often useful to add a gate cancellation pass via the flag `--simplify` or `-s`. In this case, two `h` and `cx` each can be removed.
@@ -224,12 +224,12 @@ Rotation folding can often result in adjacent gates which are inverse, and can t
 ```console
 foo@bar:$ staq -S -i -r --simplify -f resources showcase.qasm
 Resource estimates for showcase.qasm:
-  depth: 83
   h: 18
-  s: 8
-  qubits: 7
   cx: 50
   t: 42
+  s: 8
+  qubits: 7
+  depth: 103
 ```
 
 This common inline, rotation-fold, simplify sequence can be applied simply with the `-O2` optimization flag, while `-O1` applies the comparable intraprocedural (i.e., not inlined) optimization. The resulting circuit compiled with `-O2` can be viewed below.
@@ -370,49 +370,34 @@ h anc[0];
 
 ### Device mapping
 
-While in some cases it may be desirable to optimize a circuit and return it for use in other contexts, one may also want to _map_ the circuit to a particular physical device with constraints on which qubits can be coupled -- in particular, between which qubits a `CX` gate may be applied. QASM circuits can be mapped to a physical device via the `--map-to-device` or `-m` flag.
+While in some cases it may be desirable to optimize a circuit and return it for use in other contexts, one may also want to _map_ the circuit to a particular physical device with constraints on which qubits can be coupled -- in particular, between which qubits a `CX` gate may be applied. QASM circuits can be mapped to a physical device via the `--map-to-device` (or `-m`) flag. This requires the `--device` (or `-d`) option, which takes as argument a JSON file specifying the device topology. Consider the `ibm_tokyo.json` device found in the [`qpus/`](https://github.com/softwareQinc/staq/tree/main/qpus) directory.
 
 ```console
-foo@bar:$ staq -S -O2 --map-to-device -f resources showcase.qasm
+foo@bar:$ staq -S -O2 --map-to-device --device ibm_tokyo.json -f resources showcase.qasm
 Resource estimates for showcase.qasm:
-  U(0,0,-1.5708): 3
-  U(0,0,1.5708): 5
-  U(1.5708,0,3.14159): 18
-  CX: 50
+  qubits: 20
+  CX: 112
   U(0,0,0.785398): 21
-  qubits: 7
-  depth: 103
   U(0,0,-0.785398): 21
+  U(1.5708,0,3.14159): 18
+  U(0,0,1.5708): 5
+  U(0,0,-1.5708): 3
+  depth: 164
 ```
 
-To map to a physical device, all gates are inlined to the primitive QASM gates `CX` and `U`. In this case, the number of `CX` gates has not been increased by the mapping as the default device is fully-connected. On the other hand, when switching to a square 9-qubit lattice (via the option `--device square9` or `-d square9`), the number of `CX` gates increases dramatically.
+To decrease the `CX` counts, the staq compiler offers a variety of algorithms for generating both and initial mapping from logical to physical qubits (`--layout`,`-l`), and for mapping the remaining decoupled `CX` gates (`--mapping-alg`,`-M`). In this case the `linear` and `swap` algorithms give a worse `CX` count:
 
 ```console
-foo@bar:$ staq -S -O2 -m --device square9 -f resources showcase.qasm
+foo@bar:$ staq -S -O2 -m -d ibm_tokyo.json -l linear -M swap -f resources showcase.qasm
 Resource estimates for showcase.qasm:
-  U(0,0,-1.5708): 3
-  U(0,0,1.5708): 5
-  U(1.5708,0,3.14159): 18
-  CX: 185
-  U(0,0,0.785398): 21
-  qubits: 7
-  depth: 176
+  qubits: 20
+  CX: 155
   U(0,0,-0.785398): 21
-```
-
-To decrease the `CX` counts, the staq compiler offers a variety of algorithms for generating both and initial mapping from logical to physical qubits (`--layout`,`-l`), and for mapping the remaining decoupled `CX` gates (`--mapping-alg`,`-M`). In this case the `bestfit` and `steiner` algorithms give the best `CX` count:
-
-```console
-foo@bar:$ staq -S -O2 -m -d square9 -l bestfit -M steiner -f resources showcase.qasm
-Resource estimates for showcase.qasm:
-  U(0,0,-1.5708): 3
-  U(0,0,1.5708): 5
   U(1.5708,0,3.14159): 18
+  U(0,0,1.5708): 5
   U(0,0,0.785398): 21
-  CX: 110
-  qubits: 7
-  depth: 153
-  U(0,0,-0.785398): 21
+  U(0,0,-1.5708): 3
+  depth: 159
 ```
 
 Typically it is best to try a compilation task with a few choices of algorithms and see what works best. The resulting circuit can be viewed below
@@ -420,188 +405,190 @@ Typically it is best to try a compilation task with a few choices of algorithms 
 <p>
 
 ```console
-foo@bar:$ staq -S -O2 -m -d square9 -l bestfit -M steiner showcase.qasm
+foo@bar:$ staq -S -O2 -m -d ibm_tokyo.json showcase.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
-qreg q[7];
+qreg q[20];
 U(pi/2,0,pi) q[1];
-U(0,0,0.785398) q[1];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[6],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+U(0,0,-pi/4) q[1];
+CX q[6],q[1];
+U(0,0,pi/4) q[1];
 CX q[2],q[1];
-U(0,0,-0.785398) q[1];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
+U(0,0,pi/4) q[1];
+CX q[6],q[1];
+U(0,0,-pi/4) q[1];
+CX q[1],q[2];
+CX q[6],q[1];
+CX q[1],q[2];
+CX q[6],q[1];
 CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
-CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,-0.785398) q[0];
-CX q[2],q[1];
-CX q[1],q[0];
 U(pi/2,0,pi) q[1];
-U(pi/2,0,pi) q[0];
-U(0,0,0.785398) q[0];
+U(pi/2,0,pi) q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
 CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-CX q[2],q[1];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
 CX q[3],q[2];
-CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
 CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[2],q[1];
-CX q[3],q[2];
-CX q[2],q[1];
-U(pi/2,0,pi) q[0];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+U(pi/2,0,pi) q[2];
 U(pi/2,0,pi) q[4];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
-U(pi/2,0,pi) q[0];
-U(0,0,0.785398) q[0];
-CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-CX q[2],q[1];
+U(0,0,pi/4) q[2];
 CX q[3],q[2];
-CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
-CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[2],q[1];
+CX q[4],q[3];
 CX q[3],q[2];
-CX q[2],q[1];
-U(pi/2,0,pi) q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
-CX q[4],q[1];
-CX q[1],q[0];
+U(0,0,-pi/4) q[2];
+CX q[1],q[2];
+U(0,0,pi/4) q[2];
+CX q[3],q[2];
+CX q[4],q[3];
+CX q[3],q[2];
+U(0,0,-pi/4) q[2];
+CX q[1],q[2];
+U(pi/2,0,pi) q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[5],q[0];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+CX q[3],q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[5],q[0];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+U(pi/2,0,pi) q[2];
+U(0,0,-pi/4) q[2];
+CX q[3],q[2];
+CX q[4],q[3];
+CX q[3],q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+CX q[3],q[2];
+CX q[4],q[3];
+CX q[3],q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
 U(pi/2,0,pi) q[4];
 U(pi/2,0,pi) q[1];
-U(0,0,1.5708) q[2];
-U(0,0,1.5708) q[1];
+U(0,0,pi/2) q[6];
+U(0,0,pi/2) q[2];
+CX q[1],q[2];
+CX q[6],q[1];
+CX q[1],q[2];
+U(0,0,-pi/2) q[2];
+U(0,0,-pi/2) q[1];
+CX q[6],q[1];
+U(0,0,pi/2) q[1];
 CX q[2],q[1];
-U(0,0,-1.5708) q[1];
-U(0,0,1.5708) q[0];
-CX q[1],q[0];
+U(0,0,pi/2) q[1];
+CX q[6],q[1];
+U(0,0,-pi/2) q[1];
+CX q[1],q[2];
+CX q[6],q[1];
+CX q[1],q[2];
+CX q[6],q[1];
 CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,-1.5708) q[0];
-CX q[1],q[0];
-U(0,0,1.5708) q[0];
-CX q[1],q[0];
-CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,-1.5708) q[0];
-CX q[2],q[1];
-CX q[1],q[0];
 U(pi/2,0,pi) q[1];
-U(pi/2,0,pi) q[0];
-U(0,0,0.785398) q[0];
+U(pi/2,0,pi) q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
 CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-CX q[2],q[1];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
 CX q[3],q[2];
-CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
 CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[2],q[1];
-CX q[3],q[2];
-CX q[2],q[1];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+U(pi/2,0,pi) q[2];
 U(pi/2,0,pi) q[0];
-U(pi/2,0,pi) q[6];
-U(0,0,0.785398) q[0];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,pi/4) q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+CX q[0],q[1];
+U(pi/2,0,pi) q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
 CX q[5],q[0];
-CX q[6],q[5];
-CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
-CX q[5],q[0];
-CX q[6],q[5];
-CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-U(pi/2,0,pi) q[0];
-U(0,0,0.785398) q[0];
-CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[1],q[0];
-CX q[2],q[1];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
 CX q[3],q[2];
-CX q[2],q[1];
-CX q[1],q[0];
-U(0,0,0.785398) q[0];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
 CX q[5],q[0];
-U(0,0,-0.785398) q[0];
-CX q[2],q[1];
-CX q[3],q[2];
-CX q[2],q[1];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+U(pi/2,0,pi) q[2];
+CX q[1],q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,-pi/4) q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+U(0,0,pi/4) q[2];
+CX q[1],q[2];
+CX q[0],q[1];
+CX q[1],q[2];
+CX q[0],q[1];
 U(pi/2,0,pi) q[0];
-CX q[5],q[0];
-CX q[6],q[5];
-CX q[5],q[0];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
-U(0,0,-0.785398) q[0];
-CX q[5],q[0];
-CX q[6],q[5];
-CX q[5],q[0];
-U(0,0,0.785398) q[0];
-CX q[1],q[0];
-U(pi/2,0,pi) q[6];
 U(pi/2,0,pi) q[1];
-U(0,0,1.5708) q[2];
-CX q[1],q[2];
-CX q[0],q[1];
-CX q[1],q[2];
-U(0,0,-0.785398) q[2];
-U(0,0,-0.785398) q[1];
+U(0,0,pi/2) q[6];
+CX q[1],q[6];
 CX q[2],q[1];
-U(0,0,-0.785398) q[1];
-CX q[0],q[1];
-U(0,0,0.785398) q[1];
+CX q[1],q[6];
+U(0,0,-pi/4) q[6];
+U(0,0,-pi/4) q[1];
+CX q[6],q[1];
+U(0,0,-pi/4) q[1];
 CX q[2],q[1];
-U(0,0,0.785398) q[1];
-CX q[1],q[2];
-CX q[0],q[1];
-CX q[1],q[2];
-CX q[0],q[1];
+U(0,0,pi/4) q[1];
+CX q[6],q[1];
+U(0,0,pi/4) q[1];
+CX q[1],q[6];
+CX q[2],q[1];
+CX q[1],q[6];
+CX q[2],q[1];
 U(pi/2,0,pi) q[1];
 ```
 
@@ -616,7 +603,7 @@ By default `staq` outputs QASM code to standard output. However, circuits can al
 <p>
 
 ```console
-foo@bar:$ staq -S -O2 -m -d rigetti8 -l eager -M steiner -f quil showcase.qasm
+foo@bar:$ staq -S -O2 -m -d rigetti_agave.json -l eager -M steiner -f quil showcase.qasm
 DEFGATE X:
     0, 1
     1, 0
@@ -637,200 +624,192 @@ DEFCIRCUIT CLEAR q scratch_bit:
     X q
     LABEL @end
 
-U(pi/2, 0, pi) 4
-U(0, 0, 0.785398) 4
-CNOT 5 4
-U(0, 0, -0.785398) 4
-U(0, 0, 0.785398) 3
-CNOT 4 3
-CNOT 5 4
-CNOT 4 3
-U(0, 0, -0.785398) 3
-CNOT 4 3
-U(0, 0, 0.785398) 3
-CNOT 4 3
-CNOT 5 4
-CNOT 4 3
-U(0, 0, -0.785398) 3
-CNOT 5 4
-CNOT 4 3
-U(pi/2, 0, pi) 4
+U(pi/2, 0, pi) 6
+U(0, 0, pi/4) 7
+CNOT 6 7
+CNOT 5 6
+CNOT 6 7
+U(0, 0, -pi/4) 7
+U(0, 0, -pi/4) 6
+CNOT 7 6
+U(0, 0, -pi/4) 6
+CNOT 5 6
+U(0, 0, pi/4) 6
+CNOT 7 6
+U(0, 0, pi/4) 6
+CNOT 6 7
+CNOT 5 6
+CNOT 6 7
+CNOT 5 6
+U(pi/2, 0, pi) 6
+U(pi/2, 0, pi) 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+U(pi/2, 0, pi) 7
+U(pi/2, 0, pi) 2
+U(0, 0, pi/4) 7
+CNOT 6 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
+U(0, 0, pi/4) 7
+CNOT 6 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
+U(pi/2, 0, pi) 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+U(pi/2, 0, pi) 7
+U(0, 0, -pi/4) 7
+CNOT 6 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 6 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
+U(pi/2, 0, pi) 2
+U(pi/2, 0, pi) 6
+U(0, 0, pi/2) 7
+U(0, 0, pi/2) 6
+CNOT 7 6
+U(0, 0, -pi/2) 6
+U(0, 0, pi/2) 5
+CNOT 6 5
+CNOT 7 6
+CNOT 6 5
+U(0, 0, -pi/2) 5
+CNOT 6 5
+U(0, 0, pi/2) 5
+CNOT 6 5
+CNOT 7 6
+CNOT 6 5
+U(0, 0, -pi/2) 5
+CNOT 7 6
+CNOT 6 5
+U(pi/2, 0, pi) 6
+U(pi/2, 0, pi) 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+U(pi/2, 0, pi) 7
 U(pi/2, 0, pi) 3
-U(0, 0, 0.785398) 3
-CNOT 2 3
-U(0, 0, -0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, 0.785398) 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, -0.785398) 3
-U(pi/2, 0, pi) 3
-U(pi/2, 0, pi) 1
-U(0, 0, 0.785398) 3
-CNOT 4 3
-U(0, 0, -0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 2 3
-U(0, 0, 0.785398) 3
-CNOT 4 3
-U(0, 0, -0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 2 3
-U(pi/2, 0, pi) 3
-U(0, 0, 0.785398) 3
-CNOT 2 3
-U(0, 0, -0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, 0.785398) 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, -0.785398) 3
-U(pi/2, 0, pi) 3
-U(0, 0, -0.785398) 3
-CNOT 4 3
-U(0, 0, 0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 2 3
-U(0, 0, -0.785398) 3
-CNOT 4 3
-U(0, 0, 0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 2 3
-U(pi/2, 0, pi) 1
-U(pi/2, 0, pi) 4
-U(0, 0, 1.5708) 5
-U(0, 0, 1.5708) 4
-CNOT 5 4
-U(0, 0, -1.5708) 4
-U(0, 0, 1.5708) 3
-CNOT 4 3
-CNOT 5 4
-CNOT 4 3
-U(0, 0, -1.5708) 3
-CNOT 4 3
-U(0, 0, 1.5708) 3
-CNOT 4 3
-CNOT 5 4
-CNOT 4 3
-U(0, 0, -1.5708) 3
-CNOT 5 4
-CNOT 4 3
-U(pi/2, 0, pi) 4
-U(pi/2, 0, pi) 3
-U(0, 0, 0.785398) 3
-CNOT 2 3
-U(0, 0, -0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, 0.785398) 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, -0.785398) 3
+U(0, 0, pi/4) 7
+CNOT 6 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 3 2
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
+U(0, 0, pi/4) 7
+CNOT 6 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 3 2
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
+U(pi/2, 0, pi) 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 0 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+U(pi/2, 0, pi) 7
+CNOT 6 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 3 2
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
+U(0, 0, -pi/4) 7
+CNOT 6 7
+U(0, 0, pi/4) 7
+CNOT 0 7
+CNOT 1 0
+CNOT 2 1
+CNOT 3 2
+CNOT 2 1
+CNOT 1 0
+CNOT 0 7
 U(pi/2, 0, pi) 3
 U(pi/2, 0, pi) 6
-U(0, 0, 0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 0 1
-CNOT 7 0
-CNOT 6 7
-CNOT 7 0
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, -0.785398) 3
-CNOT 4 3
-U(0, 0, 0.785398) 3
-CNOT 2 3
-CNOT 1 2;
-CNOT 0 1
-CNOT 7 0
-CNOT 6 7
-CNOT 7 0
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, -0.785398) 3
-CNOT 4 3
-U(pi/2, 0, pi) 3
-U(0, 0, 0.785398) 3
-CNOT 2 3
-U(0, 0, -0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, 0.785398) 3
-CNOT 1 2
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, -0.785398) 3
-U(pi/2, 0, pi) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 0 1
-CNOT 7 0
-CNOT 6 7
-CNOT 7 0
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, 0.785398) 3
-CNOT 4 3
-U(0, 0, -0.785398) 3
-CNOT 2 3
-CNOT 1 2
-CNOT 0 1
-CNOT 7 0
-CNOT 6 7
-CNOT 7 0
-CNOT 0 1
-CNOT 1 2
-CNOT 2 3
-U(0, 0, 0.785398) 3
-CNOT 4 3
+U(0, 0, pi/4) 6
+CNOT 7 6
+U(0, 0, -pi/4) 6
+U(0, 0, pi/2) 5
+CNOT 6 5
+CNOT 7 6
+CNOT 6 5
+U(0, 0, -pi/4) 5
+CNOT 6 5
+U(0, 0, pi/4) 5
+CNOT 6 5
+CNOT 7 6
+CNOT 6 5
+U(0, 0, -pi/4) 5
+CNOT 7 6
+CNOT 6 5
 U(pi/2, 0, pi) 6
-U(pi/2, 0, pi) 4
-U(0, 0, 1.5708) 5
-CNOT 4 5
-CNOT 3 4
-CNOT 4 5
-U(0, 0, -0.785398) 5
-U(0, 0, -0.785398) 4
-CNOT 5 4
-U(0, 0, -0.785398) 4
-CNOT 3 4
-U(0, 0, 0.785398) 4
-CNOT 5 4
-U(0, 0, 0.785398) 4
-CNOT 4 5
-CNOT 3 4
-CNOT 4 5
-CNOT 3 4
-U(pi/2, 0, pi) 4
 ```
 
 </p>
@@ -853,7 +832,7 @@ Passes are individual compiler transformations on the circuit. A pass may be app
 | `-r,--rotation-fold` | Perform a rotation-folding optimization |
 | `-c,--cnot-resynth` | Apply a CNOT optimization pass |
 | `-s,--simplify` | Perform a gate cancellation optimization |
-| `-m,--map-to-device` | Map the circuit onto a physical device |
+| `-m,--map-to-device` | Map the circuit onto a physical device. Requires `--device` |
 | `-O1` | Light optimization pass. Equivalent to `-r -s` |
 | `-O2` | Heavy optimization pass. Equivalent to `-i -s -r -s` |
 | `-O3` | Non-monotonic optimization pass |
@@ -866,7 +845,7 @@ The remaining options control output formats and options for the various transfo
 | --- | --- |
 | `-o,--output FILE` | Specify a file to write to. Otherwise output will be given on standard out. |
 | `-f,--format (qasm⎮quil⎮projectq⎮qsharp⎮cirq⎮resources)` | The format to output the circuit in. Resources gives a listing of the resources used in the circuit. Default=`qasm`. |
-| `-d,--device (tokyo⎮agave⎮aspen4⎮singapore⎮square⎮fullycon)` | The device to map to. Default=`tokyo`. |
+| `-d,--device` | The device to map to (JSON file). |
 | `-l,--layout (linear⎮eager⎮bestfit)` | The algorithm used to generate the initial layout. Default=`bestfit`. |
 | `-M,--mapping-alg (swap⎮steiner)` | The algorithm used to map `CX` gates to a device. Default=`steiner`. |
 | `--disable_layout_optimization` | Disables an expensive layout optimization pass when using the steiner mapper. |
