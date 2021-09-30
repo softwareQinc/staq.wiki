@@ -370,10 +370,25 @@ h anc[0];
 
 ### Device mapping
 
-While in some cases it may be desirable to optimize a circuit and return it for use in other contexts, one may also want to _map_ the circuit to a particular physical device with constraints on which qubits can be coupled -- in particular, between which qubits a `CX` gate may be applied. QASM circuits can be mapped to a physical device via the `--map-to-device` (or `-m`) flag. This requires the `--device` (or `-d`) option, which takes as argument a JSON file specifying the device topology. Consider the `ibm_tokyo.json` device found in the [`qpus/`](https://github.com/softwareQinc/staq/tree/main/qpus) directory.
+While in some cases it may be desirable to optimize a circuit and return it for use in other contexts, one may also want to _map_ the circuit to a particular physical device with constraints on which qubits can be coupled -- in particular, between which qubits a `CX` gate may be applied. QASM circuits can be mapped to a physical device via the `--map-to-device` or `-m` flag.
 
 ```console
-foo@bar:$ staq -S -O2 --map-to-device --device ibm_tokyo.json -f resources showcase.qasm
+foo@bar:$ staq -S -O2 --map-to-device -f resources showcase.qasm
+Resource estimates for showcase.qasm:
+  qubits: 7
+  CX: 47
+  U(0,0,0.785398): 21
+  U(0,0,-0.785398): 21
+  U(1.5708,0,3.14159): 18
+  U(0,0,1.5708): 5
+  U(0,0,-1.5708): 3
+  depth: 101
+```
+
+To map to a physical device, all gates are inlined to the primitive QASM gates `CX` and `U`. In this case, the number of `CX` gates has not been increased by the mapping as the default device is fully-connected. On the other hand, consider switching to the `ibm_tokyo.json` device found in the [`qpus/`](https://github.com/softwareQinc/staq/tree/main/qpus) directory (by passing it as an argument to the `--device` or `-d` option). The number of `CX` gates increases dramatically:
+
+```console
+foo@bar:$ staq -S -O2 -m --device ibm_tokyo.json -f resources showcase.qasm
 Resource estimates for showcase.qasm:
   qubits: 20
   CX: 112
@@ -400,7 +415,7 @@ Resource estimates for showcase.qasm:
   depth: 159
 ```
 
-Typically it is best to try a compilation task with a few choices of algorithms and see what works best. The resulting circuit can be viewed below
+Typically it is best to try a compilation task with a few choices of algorithms and see what works best. The resulting circuit with the lower `CX` count can be viewed below
 <details><summary>Click to expand</summary>
 <p>
 
