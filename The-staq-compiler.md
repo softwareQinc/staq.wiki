@@ -849,7 +849,7 @@ Passes are individual compiler transformations on the circuit. A pass may be app
 | `-s,--simplify` | Perform a gate cancellation optimization |
 | `-m,--map-to-device` | Map the circuit onto a physical device |
 | `-O1` | Light optimization pass. Equivalent to `-r -s` |
-| `-O2` | Heavy optimization pass. Equivalent to `-i -s -r -s` |
+| `-O2` | Heavy optimization pass. Equivalent to `-s -i -s -r -s` |
 | `-O3` | Non-monotonic optimization pass |
 
 ## Options
