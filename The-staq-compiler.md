@@ -847,7 +847,7 @@ Passes are individual compiler transformations on the circuit. A pass may be app
 | `-r,--rotation-fold` | Perform a rotation-folding optimization |
 | `-c,--cnot-resynth` | Apply a CNOT optimization pass |
 | `-s,--simplify` | Perform a gate cancellation optimization |
-| `-m,--map-to-device` | Map the circuit onto a physical device. Requires `--device` |
+| `-m,--map-to-device` | Map the circuit onto a physical device |
 | `-O1` | Light optimization pass. Equivalent to `-r -s` |
 | `-O2` | Heavy optimization pass. Equivalent to `-i -s -r -s` |
 | `-O3` | Non-monotonic optimization pass |
