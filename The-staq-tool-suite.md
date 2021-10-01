@@ -275,11 +275,12 @@ Given a particular device, the mapper generates an initial _layout_ of the circu
 
 Usage:
 ```
-staq_mapper [OPTIONS] DEVICE.json < FILE.qasm
+staq_mapper [OPTIONS] < FILE.qasm
 ```
 
 | Option | Description |
 | --- | --- |
+| `-d,--device`  | Device to map the circuit onto |
 | `-l (linear⎮eager⎮bestfit)` | Algorithm used to generate an initial layout (default=`linear`) |
 | `-m (swap⎮steiner)` | Algorithm used to perform `CX` mapping (default=`swap`) |
 
@@ -301,7 +302,7 @@ cx x[2],y[2];
 cx x[3],y[3];
 cx x[4],y[0];
 
-foo@bar$ staq_mapper -l eager -m swap square_9q.json < mapper_example.qasm
+foo@bar$ staq_mapper -d square_9q.json -l eager -m swap < mapper_example.qasm
 OPENQASM 2.0;
 include "qelib1.inc";
 
