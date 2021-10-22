@@ -2,7 +2,7 @@ All of the main functionality of the staq library is packaged up in a command li
 
 # Overview
 
-To give an overview of some of the features of the staq compiler (and library), consider the below QASM circuit, found in the [qasm/](https://github.com/softwareQinc/staq/tree/main/qasm) directory.
+To give an overview of some of the features of the staq compiler (and library), consider the below QASM circuit, found in the [examples/](https://github.com/softwareQinc/staq/tree/main/examples) directory.
 
 ```console
 foo@bar:$ cat showcase.qasm
@@ -865,5 +865,7 @@ The remaining options control output formats and options for the various transfo
 | `-M,--mapping-alg (swap⎮steiner)` | The algorithm used to map `CX` gates to a device. Default=`steiner`. |
 | `--disable_layout_optimization` | Disables an expensive layout optimization pass when using the steiner mapper. |
 | `--no-expand-registers` | Disables expanding gates applied to registers rather than qubits. |
+| `--no-rewrite-expressions` | Disables evaluation of parameter expressions. |
+| `--evaluate-all` | Evaluate all parameter expressions as real numbers. |
 
 For more information on the various functions of the compiler, as well as more fine-grain control over passes and transformations, see [the staq tool suite](https://github.com/softwareQinc/staq/wiki/The-staq-tool-suite).
