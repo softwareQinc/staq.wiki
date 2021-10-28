@@ -64,6 +64,7 @@ This page provides an overview of the staq library and the overall directory str
 | [`mockturtle`](https://github.com/lsils/mockturtle) | EPFL library for logic network representation  |
 | [`nlohmann`](https://github.com/nlohmann/json) | JSON library for C++ |
 | [`pthreadwin32`](https://sourceware.org/pthreads-win32/) | Windows pthread compatibility. Glucose dependency.  |
+| [`pybind11`](https://github.com/pybind/pybind11) | Python bindings for C++ code |
 | [`rang`](https://github.com/agauniyal/rang) | Terminal colours. EPFL dependency |
 | [`sparsepp`](https://github.com/greg7mdp/sparsepp) | Hash map library. EPFL dependency |
 | [`tweedledum`](https://github.com/boschmitt/tweedledum) | EPFL library for general purpose quantum compilation  |
