@@ -7,3 +7,6 @@ Welcome to the staq Wiki! This Wiki contains more detailed information on the li
 ### Library overview
 * [Library structure](https://github.com/softwareQinc/staq/wiki/Library-structure)
 * [OpenQASM extensions](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions)
+
+### Python wrapper
+* [pystaq](https://github.com/softwareQinc/staq/wiki/pystaq)
