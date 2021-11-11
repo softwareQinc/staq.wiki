@@ -11,7 +11,7 @@ To parse a circuit, use the function `pystaq.parse_file`, which takes a file pat
 The library provides the following tools:
 ```
 desugar
-inline_prog
+inline
 synthesize_oracles
 simplify
 rotation_fold
@@ -43,7 +43,7 @@ gate cphase(theta) a,b {
 cphase(pi/4) x[0],x[1];
 ''')
 
->>> pystaq.inline_prog(p, clear_decls=True)
+>>> pystaq.inline(p, clear_decls=True)
 
 >>> p
 OPENQASM 2.0;
