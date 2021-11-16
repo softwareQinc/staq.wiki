@@ -106,3 +106,25 @@ This produces the following `device.json` file, which can then be used by `pysta
   ]
 }
 ```
+
+# Custom Bindings
+pystaq was created using pybind11 (see [`pystaq/staq_wrapper.cpp`](https://github.com/softwareQinc/staq/blob/main/pystaq/staq_wrapper.cpp)). To wrap a function, use `pybind11::module::def`.
+```C++
+template<typename Func, typename ...Extra>
+module &def(const char *name_, Func &&f, constExtra&... extra)
+```
+`Func` can be a plain C++ function, a function pointer, or a lambda function.
+***
+Example:
+```C++
+def add1(int a) {
+    return a + 1;
+}
+PYBIND11_MODULE(pystaq, m) {
+    ...
+
+    m.def("add1", &add1, "Add 1 to an integer");
+
+    ...
+}
+```
