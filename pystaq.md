@@ -32,7 +32,7 @@ Example:
 OPENQASM 2.0;
 include "qelib1.inc";
 
-qreg x[2];
+qreg q[2];
 gate cphase(theta) a,b {
   rz(theta/2) a;
   rz(theta/2) b;
@@ -40,7 +40,7 @@ gate cphase(theta) a,b {
   rz(-theta/2) b;
   cx a,b;
 }
-cphase(pi/4) x[0],x[1];
+cphase(pi/4) q[0],q[1];
 ''')
 
 >>> pystaq.inline(p, clear_decls=True)
@@ -49,12 +49,12 @@ cphase(pi/4) x[0],x[1];
 OPENQASM 2.0;
 include "qelib1.inc";
 
-qreg x[2];
-rz((pi/4)/2) x[0];
-rz((pi/4)/2) x[1];
-cx x[0],x[1];
-rz(-(pi/4)/2) x[1];
-cx x[0],x[1];
+qreg q[2];
+rz((pi/4)/2) q[0];
+rz((pi/4)/2) q[1];
+cx q[0],q[1];
+rz(-(pi/4)/2) q[1];
+cx q[0],q[1];
 ```
 
 ## Device generator
