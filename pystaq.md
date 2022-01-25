@@ -1,4 +1,4 @@
-pystaq is a Python wrapper for the staq tool suite.
+pystaq is a Python 3 wrapper for the staq tool suite.
 
 # Installation
 pystaq can be installed using `pip`:

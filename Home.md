@@ -9,7 +9,7 @@
 * [Library structure](https://github.com/softwareQinc/staq/wiki/Library-structure)
 * [OpenQASM extensions](https://github.com/softwareQinc/staq/wiki/OpenQASM-extensions)
 
-## Python wrapper
+## Python 3 wrapper
 * [pystaq](https://github.com/softwareQinc/staq/wiki/pystaq)
 
 ---
