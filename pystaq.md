@@ -16,7 +16,7 @@ synthesize_oracles
 simplify
 rotation_fold
 map
-estimate_resources
+get_resources
 output_cirq
 output_projectq
 output_qsharp
